@@ -196,7 +196,8 @@ const API = {
         await note(`${text(b.name, 40, 'name')} joined ${u.shop}`, c);
       } else {
         need((await q('delete from resets where code=$1 returning code', [sha(b.code)], c)).length, 'link');
-        await q('update users set pw=$2 where id=$1', [u.id, pw], c); await q('delete from resets where user_id=$1', [u.id], c); await q('delete from asks where user_id=$1', [u.id], c); await q('delete from sessions where user_id=$1', [u.id], c);
+        await q('update users set pw=$2 where id=$1', [u.id, pw], c); if (!u.shop) { const n = text(b.shop, 40, 'shop'); await q('update shops set name=$2 where id=$1', [u.shop_id, n], c); await note(`${u.name} opened ${n}`, c) }
+        await q('delete from resets where user_id=$1', [u.id], c); await q('delete from asks where user_id=$1', [u.id], c); await q('delete from sessions where user_id=$1', [u.id], c);
       }
       return open(res, u, c);
     }).catch(clash); done(); return who(u);
@@ -241,8 +242,8 @@ const ADMIN = {
     return { shops: shops.map(s => ({ ...s, owner: people.find(p => p.shop_id === s.id && p.role === 'o'), staff: people.filter(p => p.shop_id === s.id && p.role === 's') })), asks, msgs, log };
   },
   async add({ req, b }) {
-    await admin(req); const n = text(b.name, 40, 'shop'), o = text(b.own, 40, 'name'), p = phone(b.phone), sid = rnd(), id = rnd();
-    const code = await tx(async c => { await q('insert into shops(id,name,banks) values($1,$2,$3)', [sid, n, JSON.stringify(BANKS)], c); await q(`insert into users(id,shop_id,role,name,phone) values($1,$2,'o',$3,$4)`, [id, sid, o, p], c); await note(`You added ${n}`, c); return resetLink(id, c) }).catch(clash); return { id, code };
+    await admin(req); const o = text(b.own, 40, 'name'), p = phone(b.phone), sid = rnd(), id = rnd();
+    const code = await tx(async c => { await q('insert into shops(id,name,banks) values($1,$2,$3)', [sid, '', JSON.stringify(BANKS)], c); await q(`insert into users(id,shop_id,role,name,phone) values($1,$2,'o',$3,$4)`, [id, sid, o, p], c); await note(`You added ${o}`, c); return resetLink(id, c) }).catch(clash); return { id, code };
   },
   async reset({ req, b }) { await admin(req); const u = await person(b.id); need(u.pw || u.role === 'o', 'invite'); const code = await resetLink(u.id); await q('delete from asks where user_id=$1', [u.id]); await note(`You made a new password link for ${u.name}`); return { code } },
   async block({ req, b }) { await admin(req); const u = await person(b.id); await q('update users set off=$2 where id=$1', [u.id, !!b.off]); if (b.off) await q('delete from sessions where user_id=$1', [u.id]); await note(`${u.name} was ${b.off ? 'blocked' : 'unblocked'}`); return {} },

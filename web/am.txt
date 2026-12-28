@@ -480,3 +480,5 @@ A shop can have 50 staff.|አንድ ሱቅ 50 ሠራተኞች ሊኖሩት ይ�
 Write the phone number of your account. FAWZ will send you a link for a new password.|የአካውንትዎን ስልክ ቁጥር ይጻፉ። FAWZ የአዲስ የይለፍ ቃል ሊንክ ይልክልዎታል።
 Ask for the link|ሊንኩን ጠይቅ
 Records are saved online and shared with your staff.|መዝገቦች በኢንተርኔት ይቀመጣሉ፣ ከሠራተኞችዎም ጋር ይጋራሉ።
+No sales this week yet.|በዚህ ሳምንት ገና ሽያጭ የለም።
+Write the name of your shop and choose a password.|የሱቅዎን ስም ይጻፉ እና የይለፍ ቃል ይምረጡ።

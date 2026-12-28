@@ -27,7 +27,7 @@ overview(){const n=f=>D.shops.filter(f).length,week=Date.now()-7*DAY,tile=(l,v,s
 <section class="card"><h2>Not used today</h2>${quiet.slice(0,8).map(s=>`<div class="li"><button type="button" class="who" data-a="open" data-v="${s.id}">${av(s.name)}<span><b>${E(s.name)}</b><span class="sub">Last used: ${ago(s.last)}</span></span></button>${btn('Message','msg',s.id,'alt sm','chat')}</div>`).join('')||none(D.shops.length?'Every shop used FAWZ today.':'No shop yet. Send the FAWZ link to your first shop owner.')}</section></div>
 <section class="card"><h2>Activity</h2>${D.log.slice(0,8).map(x=>`<div class="li log"><span>${E(x.s)}</span><span class="sub">${ago(x.t)}</span></div>`).join('')||none('Nothing yet.')}</section>`},
 shops(){const l=D.shops.filter(s=>(U.filt==='all'||kind(s)===U.filt)&&hit(s.name,...all(s).flatMap(p=>[p.n,p.phone]))).sort((a,b)=>(b.last||0)-(a.last||0)),c=k=>D.shops.filter(s=>kind(s)===k).length;
-  return`<div class="bar">${search('Search shop, owner or phone')}${btn('Add a shop','add','','','plus')}</div>${seg('filt',[['all','All '+D.shops.length],['live','Used today '+c('live')],['quiet','Quiet '+c('quiet')],['off','Paused '+c('off')]])}
+  return`<div class="bar">${search('Search shop, owner or phone')}${btn('Add a shop owner','add','','','plus')}</div>${seg('filt',[['all','All '+D.shops.length],['live','Used today '+c('live')],['quiet','Quiet '+c('quiet')],['off','Paused '+c('off')]])}
 <section class="card table"><div class="th"><span>Shop</span><span>Status</span><span>Joined</span><span>Users</span><span>Last used</span></div>${l.map(s=>`<button type="button" class="tr" data-a="open" data-v="${s.id}"><span class="who">${av(s.name)}<span><b>${E(s.name)}</b><span class="sub">${E(s.owner?s.owner.n:'')}</span></span></span><span>${pill(s)}</span><span>${dt(s.joined)}</span><span class="us">${all(s).length}<em> users</em></span><span class="sub">${ago(s.last)}</span></button>`).join('')||none('No shop found.')}</section>`},
 users(){const a=users(),l=a.filter(p=>(U.ufilt==='all'||(U.ufilt==='off'?p.off:p.role===U.ufilt))&&hit(p.n,p.phone,p.s.name)).sort((x,y)=>x.n.localeCompare(y.n)),c=f=>a.filter(f).length;
   return`<div class="bar">${search('Search name, phone or shop')}</div>${seg('ufilt',[['all','All '+a.length],['o','Owners '+c(p=>p.role==='o')],['s','Staff '+c(p=>p.role==='s')],['off','Blocked '+c(p=>p.off)]])}<section class="card">${l.map(p=>man(p,p.s)).join('')||none('No user found.')}</section>`},
@@ -42,18 +42,18 @@ function detail(s){const row=(l,v)=>`<div><dt>${l}</dt><dd>${v}</dd></div>`;
 const F=(id,l,o='')=>`<label class="f" for="${id}">${l}<input id="${id}" autocomplete="off" value="${E(U.d[id]??'')}" ${o}></label>`;
 const url=c=>location.origin+'/#new-password/'+c;
 const M={
-add(){return['Add a shop',F('name','Shop name','maxlength="40"')+F('own','Owner’s name','maxlength="40"')+F('phone','Owner’s phone number','type="tel"'),'Add the shop']},
+add(){return['Add a shop owner','<p>The owner writes the shop name when they open your link.</p>'+F('own','Owner’s name','maxlength="40"')+F('phone','Owner’s phone number','type="tel"'),'Make the link']},
 msg(){return['Write a message',`<label class="f" for="to">To<select id="to">${[['all','All shops'],...D.shops.map(s=>[s.id,s.name]).sort((a,b)=>a[1].localeCompare(b[1]))].map(([v,x])=>`<option value="${E(v)}" ${U.d.to===v?'selected':''}>${E(x)}</option>`).join('')}</select></label><label class="f" for="text">Message<textarea id="text" rows="4" maxlength="400">${E(U.d.text||'')}</textarea></label>`,'Send']},
-link(){const p=person(U.d.id);return['New password link',`<p>Send this link to ${E(p.n)}, ${ph(p.phone)}. It opens a page to choose a new password. It works once, for 3 days.</p><p class="link">${E(url(U.d.code))}</p>${btn('Copy the link','copy',U.d.code)}`]},
+link(){const p=person(U.d.id);return[p.ok?'New password link':'Link for '+E(p.n),`<p>Send this link to ${E(p.n)}, ${ph(p.phone)}. ${p.ok?'It opens a page to choose a new password.':'They write the shop name and choose a password.'} It works once, for 3 days.</p><p class="link">${E(url(U.d.code))}</p>${btn('Copy the link','copy',U.d.code)}`]},
 block(){const p=person(U.d.id);return['Block '+E(p.n)+'?',`<p>${p.role==='o'?`The owner of ${E(p.s.name)} will not be able to sign in. The staff can still work.`:`This person will not be able to sign in to ${E(p.s.name)}.`}</p>`,'Block','red']},
 pause(){const s=shop(U.d.id);return['Pause '+E(s.name)+'?','<p>The owner and staff will not be able to use FAWZ until you open the shop again. Nothing is deleted.</p>','Pause the shop','red']}
 };
 function modal(){const[h,b,ok,c]=M[U.m]();return`<div class="veil mid" id="modal"><form id="fM" role="dialog" aria-modal="true" aria-label="${h}" novalidate><div class="top"><h2 tabindex="-1">${h}</h2><button type="button" class="ib" data-a="cancel" aria-label="Close">${I('close')}</button></div>${b}<p class="err" role="alert" id="err"></p>${ok?`<button class="btn ${c||''}">${ok}</button>`:''}</form></div>`}
-const load=async()=>{D=await call('state');if(U.shop&&!shop(U.shop))U.shop=null};
+const load=async()=>{D=await call('state');D.shops.forEach(s=>{s.name=s.name||'No shop name yet'});if(U.shop&&!shop(U.shop))U.shop=null};
 // every change: ask the server, read the accounts again, say what happened
 async function act(p,b,s){if(busy)return;busy=true;try{const r=await call(p,b);await load();U.m=null;U.d={};if(r.code){U.m='link';U.d={id:r.id||b.id,code:r.code}}draw();if(s)toast(s)}catch(e){if(e.code==='signin'){D=null;return gate()}const x=$('err');x?x.textContent=why(e):toast(why(e))}finally{busy=false}}
 function submit(){const d=U.d,v=k=>(d[k]||'').trim();
-  if(U.m==='add')return act('add',{name:v('name'),own:v('own'),phone:d.phone||''},`${v('name')} was added`);
+  if(U.m==='add')return act('add',{own:v('own'),phone:d.phone||''},`${v('own')} was added`);
   if(U.m==='msg'){if(!v('text'))return $('err').textContent='Write the message.';return act('msg',{to:d.to,text:v('text')},'Message sent')}
   if(U.m==='block')return act('block',{id:d.id,off:true},person(d.id).n+' was blocked');
   if(U.m==='pause')return act('pause',{id:d.id,off:true},shop(d.id).name+' was paused')}

@@ -47,5 +47,7 @@ assert.equal((await staff('/api/sync')).status, 401); assert.equal((await staff(
 await boss('/admin/pause', { id: one.id, off: true }); assert.equal((await own('/api/sync')).err, 'paused'); await boss('/admin/pause', { id: one.id, off: false }); assert.ok((await own('/api/sync')).rev);
 await boss('/admin/block', { id: sid, off: true }); assert.equal((await staff('/api/sync')).status, 401); assert.equal((await staff('/api/signin', { phone: pS, pass: 'another-pass' })).err, 'blocked'); await boss('/admin/block', { id: sid, off: false }); say('pause and block work, and can be taken back');
 await staff('/api/signin', { phone: pS, pass: 'another-pass' }); await own('/api/unstaff', { id: sid }); assert.equal((await staff('/api/sync')).status, 401); say('a removed staff member is out at once');
+const pN = num(), made = client(); r = await boss('/admin/add', { own: 'Lulit', phone: pN }); assert.equal((await made('/api/link', { code: r.code })).shop, ''); assert.equal((await made('/api/join', { code: r.code, pass })).err, 'shop');
+assert.equal((await made('/api/join', { code: r.code, pass, shop: 'Lulit Shop' })).id, 'o'); assert.equal((await made('/api/sync')).meta.shop, 'Lulit Shop'); say('an owner added in the portal writes the shop name');
 for (let i = 0; i < 9; i++) r = await anon('/api/signin', { phone: pX, pass: 'guess-' + i }); assert.equal(r.err, 'wait'); say('guessing passwords is stopped');
 console.log('all checks passed');

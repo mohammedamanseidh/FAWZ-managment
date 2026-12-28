@@ -57,6 +57,7 @@ function arrive(r){const old=LS.get('fawz-me',null),out=LS.get('fawz-out',null);
 async function authOnline(f,m,v){
   if(m==='sent')return aGo('in');
   if(['in','up','forgot','join'].includes(m)){if(['up','join'].includes(m)&&!v('name'))return aFail(t('Write your name.'),'name');if(m==='up'&&!v('shop'))return aFail(t('Write the shop name.'),'shop');if(p9(f.phone).length!==9)return aFail(t('Write the 9 digits of your phone number.'),'phone')}
+  if(m==='reset'&&!f.shop0&&!v('shop'))return aFail(t('Write the shop name.'),'shop');
   if(m==='in'&&!f.pass)return aFail(t('Write your password.'),'pass');
   if(['up','join','reset'].includes(m)){if((f.pass||'').length<8)return aFail(t('The password needs 8 letters or more.'),'pass');if(f.pass!==f.pass2)return aFail(t('The two passwords are not the same.'),'pass2')}
   try{
@@ -64,9 +65,9 @@ async function authOnline(f,m,v){
     if(m==='up')return arrive(await call('signup',{name:v('name'),shop:v('shop'),phone:f.phone,pass:f.pass}));
     if(m==='forgot'){await call('forgot',{phone:f.phone});return aGo('sent')}
     if(m==='invite')return await openLink(v('link').split('/').pop());
-    if(m==='join'||m==='reset')return arrive(await call('join',{code:f.link,name:v('name'),phone:f.phone,pass:f.pass}));
+    if(m==='join'||m==='reset')return arrive(await call('join',{code:f.link,name:v('name'),shop:v('shop'),phone:f.phone,pass:f.pass}));
   }catch(e){aFail(why(e),{wrong:'pass',taken:'phone'}[e.code])}}
-async function openLink(code){const r=await call('link',{code});AU.f={link:code,shop:r.shop,name:r.name,phone:p9(r.phone)};aGo(r.kind)}
+async function openLink(code){const r=await call('link',{code});AU.f={link:code,shop:r.shop,shop0:r.shop,name:r.name,phone:p9(r.phone)};aGo(r.kind)}
 async function readLink(){const h=location.hash.match(/^#(join|new-password)\/([a-z0-9]+)$/);if(!h)return;history.replaceState(null,'',location.pathname);
   if(net()&&OUT.get().length){await fresh();if(OUT.get().length)return toast(t('Some records are not sent yet. Connect to the internet, then open the link again.'))}
   if(sess)leave('in');AU.m='invite';drawAuth();openLink(h[2]).catch(e=>{aGo('in');aFail(why(e))})}
