@@ -241,7 +241,7 @@ function pdf(){const now=Date.now(),D=new Date(now),m0=new Date(D.getFullYear(),
   const M=period(+m0,end),P=period(+p0,pend),G=intake(+m0,+m1),open=books(S.ev.filter(e=>e.t<+m0)),close=books(S.ev.filter(e=>e.t<end)),had=P.rev||P.exp,ev=k=>S.ev.filter(e=>e.k===k&&e.t>=+m0&&e.t<end);
   const val=b=>sum(b.list,p=>p.left*p.avg),debt=b=>sum(Object.values(b.owes),v=>v),mon=dt(+m0,{month:'long',year:'numeric'}),span1=dt(+m0,{day:'numeric',month:'long'})+' – '+dt(end-1,{day:'numeric',month:'long',year:'numeric'});
   const w=1240,h=1754,L=84,R=w-84,Q=1.6,INK='#0a1b3d',MUT='#51628a',DEEP='#0a2f8c',BLUE='#0f45c4',LINE='#d5e0f5',SOFT='#edf3ff',RED='#b3261e',pages=[];let x,y;
-  const f=(s,b=400)=>x.font=`${b} ${s}px Figtree,"Noto Sans Ethiopic",sans-serif`,box=(a,b,c,d,col,r=0)=>{x.fillStyle=col;x.beginPath();x.roundRect(a,b,c,d,r);x.fill()};
+  const f=(s,b=400)=>x.font=`${b} ${s}px Figtree,"Noto Sans Ethiopic",sans-serif`,box=(a,b,c,d,col,r=0)=>{x.fillStyle=col;x.beginPath();if(x.roundRect)x.roundRect(a,b,c,d,r);else{const q=Math.min(r,c/2,d/2);x.moveTo(a+q,b);x.arcTo(a+c,b,a+c,b+d,q);x.arcTo(a+c,b+d,a,b+d,q);x.arcTo(a,b+d,a,b,q);x.arcTo(a,b,a+c,b,q);x.closePath()}x.fill()};
   const fit=(s,m)=>{s=String(s);if(!m||x.measureText(s).width<=m)return s;while(s&&x.measureText(s+'…').width>m)s=s.slice(0,-1);return s+'…'},tx=(s,a,b,al='left',col=INK,m=0)=>{x.textAlign=al;x.fillStyle=col;x.fillText(fit(s,m),a,b)};
   const wrap=(s,a,m,lh,col=INK)=>{let l='';for(const k of s.split(' ')){if(l&&x.measureText(l+' '+k).width>m){tx(l,a,y,'left',col);y+=lh;l=k}else l=l?l+' '+k:k}tx(l,a,y,'left',col);y+=lh};
   const acc=v=>Math.abs(v)<.5?'0':v<0?`(${N(-v)})`:N(v),pct=(a,b)=>b?Math.round(a/b*1000)/10+'%':'–',chg=(a,b)=>{if(!had||!b)return'–';const v=Math.round((a-b)/Math.abs(b)*100);return(v>0?'+':v<0?'−':'')+Math.abs(v)+'%'};
@@ -302,7 +302,7 @@ const A={
   copy:v=>navigator.clipboard.writeText(net()?joinLink(v):'https://fawz.example/join/'+v).then(()=>toast(t('Link copied')),()=>toast(t('Could not copy. Press and hold the link.'))),
   join:v=>{const x=S.staff.find(s=>s.id===v);if(!x)return;save();leave('join',{who:x.id,sm:mode,shop:S.shop,name:x.n,phone:p9(x.phone)})},
   unstaff:v=>{const x=S.staff.find(s=>s.id===v);if(!x)return;if(net())return unstaffOnline(x);S.staff=S.staff.filter(s=>s!==x);(S.gone=S.gone||[]).push(x);save();closeSheet();draw(true);toast(t('{n} was removed',{n:x.n}))},
-  preview:async()=>{if(REP==='busy')return;REP='busy';toast(t('Making the report…'));try{await Promise.all(['400','600','700'].flatMap(b=>[document.fonts.load(b+' 24px Figtree','A1'),document.fonts.load(b+' 24px "Noto Sans Ethiopic"','አ')]).map(q=>q.catch(()=>{})));REP=pdf();toast('');A.over('prev')}catch(e){REP=null;toast(t('The report could not be made. Try again.'))}},
+  preview:async()=>{if(REP==='busy')return;REP='busy';toast(t('Making the report…'));try{await Promise.race([new Promise(r=>setTimeout(r,5000)),Promise.all(['400','600','700'].flatMap(b=>[document.fonts.load(b+' 24px Figtree','A1'),document.fonts.load(b+' 24px "Noto Sans Ethiopic"','አ')]).map(q=>q.catch(()=>{})))]);REP=pdf();toast('');A.over('prev')}catch(e){REP=null;toast(t('The report could not be made. Try again.'))}},
   zoom:()=>{U.d.zoom=!U.d.zoom;draw(true)},
   pdf:async()=>{if(!REP||!REP.blob)return;if(!dl)return toast(t('Open FAWZ from your Claude account to save the PDF.'));try{await dl.save({filename:REP.name,data:REP.blob});toast(t('Report saved'))}catch(e){toast(t('The report was not saved.'))}}
 };

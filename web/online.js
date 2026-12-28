@@ -78,3 +78,10 @@ function begin(){
   if(net())pull();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});addEventListener('online',()=>pull());
   if('serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})}
+
+// Older Android web views (before 84) ignore the space between things in a row, so icons touch their text. Give them the same space as margins.
+(()=>{const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute';d.append(document.createElement('i'),document.createElement('i'));document.body.append(d);const ok=d.scrollHeight===1;d.remove();if(ok)return;
+  const sh=[...document.styleSheets].find(s=>{try{return[...s.cssRules].some(r=>r.selectorText==='.btn')}catch(e){return false}});if(!sh)return;const out=[];
+  for(const r of sh.cssRules){const g=r.style&&(r.style.gap||'').split(' ')[0];if(!g||r.style.display==='grid')continue;const col=r.style.flexDirection==='column';
+    for(const s of r.selectorText.split(','))out.push(`${s}>*+*{margin-${col?'top':'left'}:${g}}`,...(col?[]:[`${s}>svg:only-child{margin:0 ${g}}`]))}
+  out.reverse().forEach(x=>sh.insertRule(x,0))})();
