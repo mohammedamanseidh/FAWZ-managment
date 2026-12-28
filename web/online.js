@@ -3,7 +3,7 @@
 let halt='',busy=false,again=false,stale=false,offline=false,skew=0,timer=0;
 const clock=()=>Date.now()+skew;
 const OUT={get:()=>{const o=LS.get('fawz-out',null),m=LS.get('fawz-me',null);return o&&m&&o.u===m.uid?o.ops:[]},set:ops=>{const m=LS.get('fawz-me',null);return!!m&&LS.set('fawz-out',{u:m.uid,ops})}};
-const call=async(p,b={})=>{let r;try{r=await fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),signal:AbortSignal.timeout(20000)})}catch(e){throw{code:'net'}}let j;try{j=await r.json()}catch(e){throw{code:'net'}}if(!r.ok)throw{code:j.e||'server'};return j};
+const call=async(p,b={})=>{let r;const stop=new AbortController(),late=setTimeout(()=>stop.abort(),20000);try{r=await fetch('/api/'+p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b),signal:stop.signal});r.j=await r.json()}catch(e){throw{code:'net'}}finally{clearTimeout(late)}const j=r.j;if(!r.ok)throw{code:j.e||'server'};return j};
 const WHY={net:'No internet. Try again when you are connected.',wrong:'The phone number or the password is wrong.',wait:'Too many tries. Wait 15 minutes and try again.',blocked:'This account is blocked. Contact FAWZ.',paused:'This shop is paused. Contact FAWZ.',taken:'This number already has an account. Sign in.',link:'This link does not work or was already used. Ask for a new one.',phone:'Write the 9 digits of your phone number.',short:'The password needs 8 letters or more.',name:'Write your name.',shop:'Write the shop name.',many:'A shop can have 50 staff.'};
 const why=e=>t(WHY[e&&e.code]||'That did not work. Try again.');
 const send=op=>{const l=OUT.get();if(op.op==='banks')l.splice(0,l.length,...l.filter(x=>x.op!=='banks'));l.push(op);if(!OUT.set(l))toast(t('This phone is full. Connect to the internet so the records can be sent.'));clearTimeout(timer);timer=setTimeout(pull,250)};
@@ -51,7 +51,9 @@ async function unstaffOnline(x){try{await call('unstaff',{id:x.id});closeSheet()
 const fresh=async()=>{for(let i=0;busy&&i<200;i++)await new Promise(r=>setTimeout(r,50));await pull()};
 async function passOnline(d){if((d.pw1||'').length<8)return fail(t('The password needs 8 letters or more.'));if(d.pw1!==d.pw2)return fail(t('The two passwords are not the same.'));try{await call('pass',{cur:d.cur||'',pass:d.pw1});closeSheet();toast(t('Password changed'))}catch(e){fail(e.code==='wrong'?t('The password now is wrong.'):why(e))}}
 const tab0=A.tab;
-Object.assign(A,{tab:v=>{tab0(v);if(net())pull()},retry:()=>pull(),seen:v=>{LS.set('fawz-seen',+v);draw(true)},share:v=>{const x=S.staff.find(s=>s.id===v);navigator.share({title:'FAWZ',text:t('Join {s} on FAWZ',{s:S.shop}),url:joinLink(x.code)}).catch(()=>{})}});
+Object.assign(A,{tab:v=>{tab0(v);if(net())pull()},retry:()=>pull(),seen:v=>{LS.set('fawz-seen',+v);draw(true)},share:v=>{const x=S.staff.find(s=>s.id===v);const text=t('Join {s} on FAWZ',{s:S.shop}),url=joinLink(x.code);if(APP)APP.share(text+'\n'+url);else navigator.share({title:'FAWZ',text,url}).catch(()=>{})}});
+// ---------- inside the Android app: Back closes what is open first, and only then leaves FAWZ
+window.fawzBack=()=>{if($('intro'))$('intro').click();else if($('veil'))closeSheet();else if($('auth')){if(AU.m==='in')return false;aGo('in')}else if(U.over)A.back();else if(U.tab!=='home')A.tab('home');else return false;return true};
 // ---------- signing in
 function arrive(r){const old=LS.get('fawz-me',null),out=LS.get('fawz-out',null);if(!old||old.uid!==r.uid)LS.del(KEY('own'));if(out&&out.u!==r.uid)LS.del('fawz-out');LS.set('fawz-me',{id:r.id,uid:r.uid});halt='';mode='';enter('own',r.id)}
 async function authOnline(f,m,v){

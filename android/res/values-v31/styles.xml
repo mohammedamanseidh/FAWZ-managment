@@ -1,0 +1,7 @@
+<resources>
+  <style name="Fawz" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:colorAccent">#0F45C4</item>
+    <item name="android:windowBackground">@color/sky</item>
+    <item name="android:windowSplashScreenBackground">@color/deep</item>
+  </style>
+</resources>

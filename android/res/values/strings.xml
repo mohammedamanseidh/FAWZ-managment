@@ -1,0 +1,7 @@
+<resources>
+  <string name="photo">Photo of the goods</string>
+  <string name="saved">Report saved in Downloads</string>
+  <string name="not_saved">The report was not saved</string>
+  <string name="offline">No internet. Connect once to open FAWZ for the first time.</string>
+  <string name="again">Try again</string>
+</resources>

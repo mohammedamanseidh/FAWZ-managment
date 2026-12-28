@@ -1,0 +1,10 @@
+<resources>
+  <style name="Fawz" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:colorAccent">#0F45C4</item>
+    <item name="android:windowBackground">@color/sky</item>
+    <item name="android:statusBarColor">#0A2F8C</item>
+    <item name="android:navigationBarColor">#0A2F8C</item>
+  </style>
+  <color name="sky">#DFEAFF</color>
+  <color name="deep">#0A2F8C</color>
+</resources>

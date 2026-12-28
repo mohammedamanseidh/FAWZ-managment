@@ -262,7 +262,10 @@ const put = (path, file, type) => {
   }
   FILES[path] = { body, h };
 };
-put('/', 'index.html', 'text/html; charset=utf-8'); put('/portal', 'portal.html', 'text/html; charset=utf-8'); put('/sw.js', 'sw.js', 'text/javascript'); put('/manifest.json', 'manifest.json', 'application/manifest+json'); put('/icon.png', 'icon.png', 'image/png');
+put('/', 'index.html', 'text/html; charset=utf-8'); put('/portal', 'portal.html', 'text/html; charset=utf-8'); put('/sw.js', 'sw.js', 'text/javascript'); put('/manifest.json', 'manifest.json', 'application/manifest+json'); put('/icon.png', 'icon.png', 'image/png'); put('/fawz.apk', 'fawz.apk', 'application/vnd.android.package-archive');
+FILES['/fawz.apk'].h['Content-Disposition'] = 'attachment; filename="FAWZ.apk"';
+// lets the Android app open invitation links. The fingerprint is the public side of the app's signing key.
+FILES['/.well-known/assetlinks.json'] = { h: { 'Content-Type': 'application/json', ETag: '"links-1"' }, body: JSON.stringify([{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: 'et.hayattech.fawz', sha256_cert_fingerprints: ['8d050bf343b9e202201195c6ca50c34077701014e540f27af5ebcd25a2461a8a'.toUpperCase().match(/../g).join(':')] } }]) };
 
 const body = req => new Promise((ok, no) => { let n = 0; const a = []; req.on('data', d => { n += d.length; if (n > 6e6) { no(new Stop('big', 413)); req.destroy() } else a.push(d) }); req.on('end', () => { try { ok(obj(JSON.parse(Buffer.concat(a).toString() || '{}'))) } catch { no(new Stop('bad')) } }); req.on('error', no) });
 const server = http.createServer(async (req, res) => {

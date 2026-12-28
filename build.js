@@ -6,7 +6,7 @@ const am = Object.fromEntries(R('web/am.txt').split('\n').filter(l => l.includes
 const online = R('web/online.js'), app = R('web/app.js').replace('/*ONLINE*/', () => sample ? '' : online);
 const used = [...(app + online).matchAll(/\bt\('((?:[^'\\])+)'/g)].map(m => m[1]).concat([...online.split('const WHY=')[1].split('};')[0].matchAll(/:'([^']+)'/g)].map(m => m[1]));
 const miss = [...new Set(used)].filter(u => !(u in am)); if (miss.length) console.log('No Amharic yet:\n' + miss.join('\n'));
-const flag = sample ? "const ON=false,netBar=()=>'',news=()=>'',clock=()=>Date.now();\n" : 'const ON=true;\n';
+const flag = sample ? "const ON=false,netBar=()=>'',news=()=>'',getApp=()=>false,APP=null,clock=()=>Date.now();\n" : "const ON=true,APP=window.FawzApp||null,getApp=()=>!APP&&/Android/.test(navigator.userAgent);\n";
 const about = sample ? '<meta name="claude:search" content="FAWZ, a store and shop manager for phones, in white and blue. The owner registers goods by the carton, sends them from store to shop, and sees what sold, what is left, profit per item, suggestions and a monthly report. Staff sell and chat. English and Amharic, running on a sample shop, with an empty shop to fill in.">\n' : '<link rel="manifest" href="/manifest.json">\n<link rel="icon" href="/icon.png">\n<link rel="apple-touch-icon" href="/icon.png">\n';
 const fonts = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap">\n';
 const page = (title, headTags, css, html, js) => `<!DOCTYPE html>
@@ -28,5 +28,6 @@ out(sample ? 'sample.html' : 'index.html', page('FAWZ shop manager', about, R('w
 if (!sample) {
   const L = R('web/art.js'), i = L.indexOf('const LOGO='), art = L.slice(i, L.indexOf('];', i) + 2) + '\n' + L.split('\n').filter(l => /^const (ICON|I|MARK)=/.test(l)).join('\n') + '\n';
   out('portal.html', page('FAWZ portal', '<meta name="robots" content="noindex">\n<link rel="icon" href="/icon.png">\n', R('portal/style.css'), '<div id="app"></div>', art + R('portal/app.js')));
+  fs.copyFileSync(new URL('./android/fawz.apk', import.meta.url), new URL('./dist/fawz.apk', import.meta.url));
   for (const f of ['sw.js', 'manifest.json', 'icon.png']) fs.copyFileSync(new URL('./web/' + f, import.meta.url), new URL('./dist/' + f, import.meta.url));
 }

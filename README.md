@@ -9,3 +9,7 @@ Store and shop manager for phones. By HAYAT TECH.
 - Checks: start the server on an empty local database, then run `npm test` with the same `ADMIN_SETUP`.
 
 Never put passwords or `ADMIN_SETUP` in this repository.
+
+## Android app
+
+`android/` is a small app around the online page (camera, saving the report, sharing, Back, invitation links). Changes to `web/` reach it by themselves. Only a change in `android/` needs `android/build.sh`, a higher `versionCode`, and the same signing key, which is kept outside this repository.
