@@ -1,0 +1,482 @@
+{n} carton|{n} ካርቶን
+{n} cartons|{n} ካርቶን
+{n} piece|{n} ፍሬ
+{n} pieces|{n} ፍሬ
+birr|ብር
+Owner|ባለቤት
+Staff|ሠራተኛ
+This phone is full. Remove some photos and try again.|ስልኩ ሞልቷል። ፎቶዎችን አጥፍተው ይሞክሩ።
+{n} sells below its cost|{n} ከተገዛበት በታች ይሸጣል
+It costs you {c} and sells for {p}. You lose {l} on every piece.|የተገዛው በ{c} ነው፣ የሚሸጠው በ{p}። በእያንዳንዱ {l} ይከስራሉ።
+Change price|ዋጋ ቀይር
+Send {n} to the shop|{n} ወደ ሱቅ ይላኩ
+The shop has {a} left. The store has {b}.|በሱቅ {a} ቀርቷል። በመጋዘን {b} አለ።
+Send to shop|ወደ ሱቅ ላክ
+Buy more {n}|{n} ተጨማሪ ይግዙ
+{n} is finished|{n} አልቋል
+It will finish in about {d} days. {c} would last two weeks.|በ{d} ቀን ገደማ ያልቃል። {c} ለሁለት ሳምንት ይበቃል።
+{c} would last two weeks.|{c} ለሁለት ሳምንት ይበቃል።
+Register purchase|ግዢ መዝግብ
+{n} is selling slowly|{n} ቀስ ብሎ እየተሸጠ ነው
+{q} sold in 7 days, and {m} is tied up in it. A lower price could move it.|በ7 ቀን {q} ተሽጧል፣ {m} ተይዞበታል። ዋጋ መቀነስ ሊረዳ ይችላል።
+Welcome to FAWZ|እንኳን ወደ FAWZ በደህና መጡ
+Register the goods in your store. FAWZ then follows them to the shop and works out your profit.|በመጋዘንዎ ያሉትን ዕቃዎች ይመዝግቡ። FAWZ እስከ ሱቅ ይከታተላቸዋል፣ ትርፍዎንም ያሰላል።
+The owner has not registered any goods yet.|ባለቤቱ ገና ዕቃ አልመዘገቡም።
+Register goods|ዕቃ መዝግብ
+Today’s sales|የዛሬ ሽያጭ
+Profit|ትርፍ
+Pieces|ፍሬ
+Cash|ጥሬ ገንዘብ
+Sales of the last 7 days|የ7 ቀናት ሽያጭ
+FAWZ suggests|የFAWZ ምክር
+Sold today, by item|ዛሬ የተሸጡ ዕቃዎች
+No sales yet today.|ዛሬ ገና ሽያጭ የለም።
+Left in store|በመጋዘን የቀረ
+Worth {m} at cost|በግዢ ዋጋ {m}
+The store is empty.|መጋዘኑ ባዶ ነው።
+See the whole store|ሙሉ መጋዘኑን እይ
+Goods|ዕቃዎች
+Cartons in store|ካርቶን በመጋዘን
+Money in stock|በዕቃ ያለ ገንዘብ
+Profit so far|እስካሁን ትርፍ
+Search goods|ዕቃ ፈልግ
+All|ሁሉም
+Running low|እያለቀ
+Slow|ቀስ ያለ
+Bought {d}|የተገዛው {d}
+Finished in the store|በመጋዘን አልቋል
+Nothing here.|እዚህ ምንም የለም።
+The shop is empty|ሱቁ ባዶ ነው
+Goods appear here when they are sent from the store.|ከመጋዘን የተላኩ ዕቃዎች እዚህ ይታያሉ።
+Goods in shop|ዕቃዎች በሱቅ
+Sold today|ዛሬ የተሸጠ
+{q} in shop|{q} በሱቅ
+Finished in the shop|በሱቅ አልቋል
+a piece|ለአንዱ
+a carton|ለካርቶን
+Sell|ሽጥ
+Bring|አምጣ
+Month before|ያለፈው ወር
+Next month|ቀጣይ ወር
+Loss this month|የወሩ ኪሳራ
+Profit of the month|የወሩ ትርፍ
+Profit this month|የዚህ ወር ትርፍ
+Sales this month|የወሩ ሽያጭ
+Same days last month|ያለፈው ወር በተመሳሳይ ቀናት
+Sales by week|ሽያጭ በሳምንት
+Days of the month, in birr|የወሩ ቀናት፣ በብር
+Where the money went|ገንዘቡ የት ሄደ
+Sales|ሽያጭ
+What the goods cost|የዕቃዎቹ ግዢ
+Damaged or missing goods|የተበላሸ ወይም የጠፋ ዕቃ
+Expenses|ወጪዎች
+Loss|ኪሳራ
+Add an expense|ወጪ ጨምር
+Earned most|ብዙ ያተረፉ
+Earned least|ትንሽ ያተረፉ
+{q} sold|{q} ተሽጧል
+Nothing in this month|በዚህ ወር ምንም የለም
+Sales and expenses show here as they are recorded.|ሽያጭና ወጪ ሲመዘገቡ እዚህ ይታያሉ።
+Customers owe you|ደንበኞች ያለባቸው ዕዳ
+Paid|ከፍሏል
+Save the report as PDF|ሪፖርቱን በPDF አስቀምጥ
+Sold so far|እስካሁን የተሸጠ
+{a} of {b}|{a} ከ{b}
+Sold|የተሸጠ
+sold|ተሽጧል
+In shop|በሱቅ
+In store|በመጋዘን
+in store|በመጋዘን
+In store: {q}. One carton has {n} pieces.|በመጋዘን፦ {q}። አንዱ ካርቶን {n} ፍሬ አለው።
+When it sold|መቼ ተሸጠ
+Last 14 days, {n} a day|ባለፉት 14 ቀናት፣ በቀን {n}
+Today|ዛሬ
+Not sold yet.|ገና አልተሸጠም።
+Show older sales|የቆዩ ሽያጮችን አሳይ
+Profit from this item|የዚህ ዕቃ ትርፍ
+Cost of one piece|የአንዱ ፍሬ ግዢ
+Cost of one carton|የአንዱ ካርቶን ግዢ
+Selling price|የመሸጫ ዋጋ
+Bought|የተገዛ
+{m} in total|በጠቅላላ {m}
+{m} a carton|ለካርቶን {m}
+Record damaged or missing|የተበላሸ ወይም የጠፋ መዝግብ
+Invitation not opened yet|ግብዣው ገና አልተከፈተም
+Remove|አስወጣ
+Link|ሊንክ
+No staff yet.|ገና ሠራተኛ የለም።
+Invite staff|ሠራተኛ ጋብዝ
+Staff can sell, bring goods from the store and chat. They do not see buying prices or profit.|ሠራተኞች መሸጥ፣ ከመጋዘን ማምጣትና መወያየት ይችላሉ። የግዢ ዋጋና ትርፍ አያዩም።
+Bought {q} of {n}|{n} {q} ተገዛ
+Sent {q} of {n} to the shop|{n} {q} ወደ ሱቅ ተላከ
+Sold {q} of {n}|{n} {q} ተሸጠ
+{w}: {q} of {n}|{w}፦ {n} {q}
+New price for {n}|አዲስ ዋጋ ለ{n}
+{n} paid|{n} ከፍለዋል
+Cash given to the owner|ለባለቤት የተሰጠ ገንዘብ
+Nothing recorded yet.|ገና ምንም አልተመዘገበም።
+Total of {d}|የ{d} ድምር
+Invite your staff|ሠራተኞችዎን ይጋብዙ
+Send a link. They join with their name and phone number, then you can chat and settle the day’s cash here.|ሊንክ ይላኩ። በስማቸውና በስልክ ቁጥራቸው ይገባሉ፤ ከዚያ እዚህ ትወያያላችሁ፣ የቀኑንም ገንዘብ ታወራርዳላችሁ።
+Cash in the shop|በሱቅ ያለ ገንዘብ
+Cash received|ገንዘብ ተቀበልኩ
+Give cash|ገንዘብ ስጥ
+Say hello to your team.|ለቡድንዎ ሰላም ይበሉ።
+Send today’s total|የዛሬን ድምር ላክ
+How is the shop today?|ሱቁ ዛሬ እንዴት ነው?
+Please count the goods.|እባክዎ ዕቃውን ይቁጠሩ።
+Goods are finishing.|ዕቃ እያለቀ ነው።
+I am closing the shop.|ሱቁን እየዘጋሁ ነው።
+Write a message|መልእክት ይጻፉ
+Send|ላክ
+Home|መነሻ
+Store|መጋዘን
+Shop|ሱቅ
+Chat|ቻት
+Report|ሪፖርት
+Sample shop, view as|ናሙና፣ እይታ
+View as|እይታ
+Menu|ማውጫ
+Monthly report|ወርሃዊ ሪፖርት
+All records|ሁሉም መዝገቦች
+Main|ዋና
+Back|ተመለስ
+Undo|መልስ
+Less|ቀንስ
+Quantity|ብዛት
+More|ጨምር
+Cartons|ካርቶን
+Name of the goods|የዕቃው ስም
+How many cartons|ስንት ካርቶን
+Pieces in a carton (optional)|በካርቶን ስንት ፍሬ (ካለ)
+Buying price of one carton (birr)|የአንዱ ካርቶን ግዢ ዋጋ (ብር)
+Purchase date|የተገዛበት ቀን
+Selling price (optional)|የመሸጫ ዋጋ (ካለ)
+Change the photo|ፎቶውን ቀይር
+Add a photo|ፎቶ ጨምር
+Optional|ግዴታ አይደለም
+Put in the store|ወደ መጋዘን አስገባ
+{q} in store|{q} በመጋዘን
+Price of one carton (birr)|የአንዱ ካርቶን ዋጋ (ብር)
+Price of one piece (birr)|የአንዱ ፍሬ ዋጋ (ብር)
+Bank|ባንክ
+Credit|ዱቤ
+Customer name|የደንበኛ ስም
+Record the sale|ሽያጩን መዝግብ
+Save the price|ዋጋውን አስቀምጥ
+Damaged or missing|የተበላሸ ወይም የጠፋ
+Damaged|የተበላሸ
+Missing|የጠፋ
+Record it|መዝግብ
+Rent|ኪራይ
+Wages|ደመወዝ
+Transport|ትራንስፖርት
+Electricity|መብራት
+What was it for|ለምን ነበር
+Amount (birr)|መጠን (ብር)
+Date|ቀን
+Save the expense|ወጪውን አስቀምጥ
+Cash in the shop: {m}|በሱቅ ያለ ገንዘብ፦ {m}
+Owes {m}|ዕዳ {m}
+Send your staff a link. They confirm their name and number and start selling.|ለሠራተኛዎ ሊንክ ይላኩ። ስማቸውንና ቁጥራቸውን አረጋግጠው መሸጥ ይጀምራሉ።
+Staff name|የሠራተኛ ስም
+Phone number|ስልክ ቁጥር
+Make the link|ሊንኩን ፍጠር
+Invitation for {n}|ግብዣ ለ{n}
+Send this link by SMS or Telegram. It works once.|ሊንኩን በኤስኤምኤስ ወይም በቴሌግራም ይላኩ። የሚሠራው አንድ ጊዜ ነው።
+Copy the link|ሊንኩን ቅዳ
+Open the link as staff|ሊንኩን እንደ ሠራተኛ ክፈት
+Cancel the invitation|ግብዣውን ሰርዝ
+This is a sample link. Real links will work when FAWZ is online.|ይህ የናሙና ሊንክ ነው። FAWZ ኦንላይን ሲሆን እውነተኛ ሊንኮች ይሠራሉ።
+Your shop|ሱቅዎ
+Shop name|የሱቅ ስም
+Your name|ስምዎ
+Save|አስቀምጥ
+Close|ዝጋ
+Total paid|ጠቅላላ የተከፈለ
+Loss if all is sold|ሁሉም ቢሸጥ ኪሳራ
+Profit if all is sold|ሁሉም ቢሸጥ ትርፍ
+Fill in the cartons and the price. FAWZ does the sums.|ካርቶንና ዋጋ ያስገቡ። FAWZ ያሰላል።
+Shop will have|በሱቅ የሚኖረው
+Store will have|በመጋዘን የሚኖረው
+Choose how many.|ብዛቱን ይምረጡ።
+Total|ድምር
+Choose how many and the price.|ብዛቱንና ዋጋውን ያስገቡ።
+You lose on each|በእያንዳንዱ የሚከስሩት
+You earn on each|በእያንዳንዱ የሚያተርፉት
+Lost money|የጠፋ ገንዘብ
+The owner will see this in the report.|ባለቤቱ ይህን በሪፖርቱ ያዩታል።
+Write the name of the goods.|የዕቃውን ስም ይጻፉ።
+Write how many cartons, as a whole number.|ስንት ካርቶን እንደሆነ በሙሉ ቁጥር ይጻፉ።
+Pieces in a carton must be a whole number.|የካርቶኑ ፍሬ ሙሉ ቁጥር መሆን አለበት።
+Write what one carton cost.|የአንዱን ካርቶን ግዢ ዋጋ ይጻፉ።
+The selling price must be a number.|የመሸጫ ዋጋ ቁጥር መሆን አለበት።
+Choose the purchase date.|የተገዛበትን ቀን ይምረጡ።
+These goods were registered with {n} pieces in a carton. Use the same.|ይህ ዕቃ በካርቶን {n} ፍሬ ተብሎ ተመዝግቧል። ያንኑ ይጠቀሙ።
+Now in the store: {n}, {q}|{n} {q} መጋዘን ገብቷል
+Choose how many, as a whole number.|ብዛቱን በሙሉ ቁጥር ያስገቡ።
+The store has only {q}.|በመጋዘን ያለው {q} ብቻ ነው።
+Now in the shop: {n}, {q}|{n} {q} ሱቅ ገብቷል
+The shop has only {q}.|በሱቅ ያለው {q} ብቻ ነው።
+Bring more from the store first.|መጀመሪያ ከመጋዘን ያምጡ።
+Write the price.|ዋጋውን ይጻፉ።
+Write the customer’s name.|የደንበኛውን ስም ይጻፉ።
+Sold: {m}|ተሽጧል፦ {m}
+New price saved|አዲሱ ዋጋ ተቀምጧል
+Recorded|ተመዝግቧል
+Write what it was for.|ለምን እንደነበር ይጻፉ።
+Write the amount.|መጠኑን ይጻፉ።
+Choose the date.|ቀኑን ይምረጡ።
+Expense saved|ወጪው ተቀምጧል
+There is only {m} in the shop.|በሱቅ ያለው {m} ብቻ ነው።
+Cash recorded|ገንዘቡ ተመዝግቧል
+{n} owes only {m}.|የ{n} ዕዳ {m} ብቻ ነው።
+Payment recorded|ክፍያው ተመዝግቧል
+Write the name.|ስሙን ይጻፉ።
+Write the full phone number.|ሙሉ ስልክ ቁጥሩን ይጻፉ።
+{n} joined|{n} ገብተዋል
+Name of the shop and owner|የሱቅና የባለቤት ስም
+Every sale, delivery and payment|ሁሉም ሽያጭ፣ ግዢና ክፍያ
+Change language|ቋንቋ ቀይር
+Play the intro|መግቢያውን አሳይ
+Start with my own goods|በራሴ ዕቃ ጀምር
+Look at the sample shop|የናሙና ሱቁን እይ
+Reset the sample|ናሙናውን አድስ
+Records are kept on this phone only.|መዝገቦቹ በዚህ ስልክ ብቻ ይቀመጣሉ።
+Items|ዕቃዎች
+Amounts in birr.|መጠኖች በብር።
+Sample figures.|የናሙና ቁጥሮች።
+Later records depend on this one, so it stays.|ቀጣይ መዝገቦች በዚህ ላይ ስለሚመሠረቱ አይሰረዝም።
+Undone|ተመልሷል
+Total sales|ጠቅላላ ሽያጭ
+The sample is new again|ናሙናው ታድሷል
+Link copied|ሊንኩ ተቀድቷል
+Could not copy. Press and hold the link.|መቅዳት አልተቻለም። ሊንኩን ተጭነው ይያዙ።
+Welcome, {n}|እንኳን ደህና መጡ፣ {n}
+{n} was removed|{n} ተወግደዋል
+Open FAWZ from your Claude account to save the PDF.|PDF ለማስቀመጥ FAWZን ከClaude መለያዎ ይክፈቱ።
+Report saved|ሪፖርቱ ተቀምጧል
+The report was not saved.|ሪፖርቱ አልተቀመጠም።
+That photo could not be opened.|ፎቶው ሊከፈት አልቻለም።
+Open FAWZ|FAWZን ክፈት
+profit {n}|ትርፍ {n}
+loss {n}|ኪሳራ {n}
+Hidden|ተደብቋል
+Hide profit|ትርፍን ደብቅ
+Show profit|ትርፍን አሳይ
+Profit today|የዛሬ ትርፍ
+Cash today|የዛሬ ጥሬ ገንዘብ
+Customers owe|የደንበኞች ዕዳ
+This week|ይህ ሳምንት
+Last 7 days. Tap a day to see it.|ያለፉት 7 ቀናት። ቀኑን ይንኩ።
+Whole week|ሙሉ ሳምንት
+Fast moving this week|የሳምንቱ ፈጣን ሽያጭ
+No sales on this day.|በዚህ ቀን ሽያጭ የለም።
+{n}% above a usual day this week|ከሳምንቱ አማካይ ቀን በ{n}% በላይ
+{n}% below a usual day this week|ከሳምንቱ አማካይ ቀን በ{n}% በታች
+The first day with sales this week|በዚህ ሳምንት የመጀመሪያው የሽያጭ ቀን
+{n} items, {p}|{n} ዓይነት ዕቃ፣ {p}
+{n} item, {p}|{n} ዓይነት ዕቃ፣ {p}
+See the goods|ዕቃዎቹን እይ
+Hide the goods|ዕቃዎቹን ደብቅ
+Nobody owes you|ዕዳ ያለበት የለም
+When a sale is made on credit, the customer shows here.|በዱቤ ሲሸጥ ደንበኛው እዚህ ይታያል።
+No suggestions now|አሁን ምክር የለም
+FAWZ tells you here when to buy, move or reprice goods.|መቼ እንደሚገዙ፣ እንደሚልኩ ወይም ዋጋ እንደሚቀይሩ FAWZ እዚህ ይነግርዎታል።
+{n} now|አሁን {n}
+Fast moving|ፈጣን ሽያጭ
+Slow moving|ቀስ ያለ ሽያጭ
+Goods sold|የተሸጡ ዕቃዎች
+Sell from|ከየት ይሸጣል?
+From store|ከመጋዘን
+From shop|ከሱቅ
+{n} kinds of goods|{n} ዓይነት ዕቃ
+Empty|ባዶ
+Sell from the store|ከመጋዘን ሽያጭ
+Sell from the shop|ከሱቅ ሽያጭ
+Money received (birr)|የተቀበሉት ገንዘብ (ብር)
+Paid by|የተከፈለበት መንገድ
+Other bank|ሌላ ባንክ
+Bank name|የባንክ ስም
+Write the bank name.|የባንኩን ስም ይጻፉ።
+Write the money for this sale.|የዚህን ሽያጭ ገንዘብ ይጻፉ።
+Choose how many and write the money.|ብዛቱን ይምረጡ፣ ገንዘቡን ይጻፉ።
+Money to be paid (birr)|የሚከፈለው ገንዘብ (ብር)
+Price of one carton|የአንድ ካርቶን ዋጋ
+Price of one piece|የአንድ ፍሬ ዋጋ
+Sold: {n}, {q}|ተሸጧል፦ {n}፣ {q}
+CBE|ንግድ ባንክ
+Telebirr|ቴሌብር
+Awash|አዋሽ
+Dashen|ዳሸን
+Abyssinia|አቢሲኒያ
+Bought in {m}|በ{m} የተገዙ
+All goods that came in, and what sold from them|የገቡ ዕቃዎች በሙሉ እና ከእነሱ የተሸጠው
+{a} of {b} sold|ከ{b} ውስጥ {a} ተሽጧል
+No goods were bought in this month.|በዚህ ወር የተገዛ ዕቃ የለም።
+Money from sales|ከሽያጭ የገባ ገንዘብ
+What came into each account in {m}|በ{m} ወደ እያንዳንዱ ሂሳብ የገባው
+In birr. Tap a week to see it.|በብር። ሳምንቱን ይንኩ።
+{n}% less than the same week last month|ካለፈው ወር ተመሳሳይ ሳምንት በ{n}% ያነሰ
+{n}% more than the same week last month|ካለፈው ወር ተመሳሳይ ሳምንት በ{n}% የበለጠ
+Amount|መጠን
+Bank account|የባንክ ሂሳብ
+Bank accounts|የባንክ ሂሳቦች
+Add a bank account|የባንክ ሂሳብ ጨምር
+Account or phone number (optional)|የሂሳብ ወይም የስልክ ቁጥር (አማራጭ)
+Color|ቀለም
+Remove this account|ይህን ሂሳብ አስወግድ
+Choose the bank.|ባንኩን ይምረጡ።
+This account is already there. Add its number to tell them apart.|ይህ ሂሳብ አለ። ለመለየት ቁጥሩን ይጨምሩ።
+Account removed. Its old sales stay in the report.|ሂሳቡ ተወግዷል። የድሮ ሽያጮቹ በሪፖርቱ ይቆያሉ።
+Settings|ቅንብሮች
+Bank accounts and shop name|የባንክ ሂሳቦች እና የሱቅ ስም
+Choose where you want to receive money. Staff pick one of these when they sell.|ገንዘብ የሚቀበሉበትን ይምረጡ። ሠራተኞች ሲሸጡ ከእነዚህ አንዱን ይመርጣሉ።
+No account number|የሂሳብ ቁጥር የለም
+No bank account yet. Sales can be cash or credit.|የባንክ ሂሳብ ገና የለም። ሽያጭ በጥሬ ገንዘብ ወይም በዱቤ ይሆናል።
+Change|ቀይር
+Welcome|እንኳን ደህና መጡ
+My account|የእኔ መለያ
+Change my name|ስሜን ቀይር
+Change password|የይለፍ ቃል ቀይር
+Sign out|ውጣ
+Sign in|ግባ
+Go to my own shop|ወደ ራሴ ሱቅ ሂድ
+Password now|የአሁኑ የይለፍ ቃል
+New password, 8 letters or more|አዲስ የይለፍ ቃል፣ 8 ፊደል ወይም በላይ
+Write the password again|የይለፍ ቃሉን እንደገና ይጻፉ
+The password now is wrong.|የአሁኑ የይለፍ ቃል ስህተት ነው።
+The password needs 8 letters or more.|የይለፍ ቃሉ 8 ፊደል ወይም በላይ መሆን አለበት።
+The two passwords are not the same.|ሁለቱ የይለፍ ቃሎች አንድ አይደሉም።
+Password changed|የይለፍ ቃል ተቀይሯል
+This number already has an account.|ይህ ቁጥር መለያ አለው።
+That did not work. Try again.|አልተሳካም። እንደገና ይሞክሩ።
+Hide password|የይለፍ ቃል ደብቅ
+Show password|የይለፍ ቃል አሳይ
+Sign in with your phone number. Owner and staff use this same page.|በስልክ ቁጥርዎ ይግቡ። ባለቤትም ሠራተኛም ይህንኑ ገጽ ይጠቀማሉ።
+Create your account|መለያዎን ይፍጠሩ
+For shop owners. Staff join with the link from their owner.|ለሱቅ ባለቤቶች። ሠራተኞች ከባለቤቱ በሚላክ ሊንክ ይገባሉ።
+Send the code|ኮዱን ላክ
+Write the code for {p}|ለ{p} የተሰጠውን ኮድ ይጻፉ
+Create account|መለያ ፍጠር
+Forgot your password?|የይለፍ ቃል ረሱ?
+Write the phone number of your account.|የመለያዎን ስልክ ቁጥር ይጻፉ።
+Check the code|ኮዱን ያረጋግጡ
+Continue|ቀጥል
+Choose a new password|አዲስ የይለፍ ቃል ይምረጡ
+The code was right.|ኮዱ ትክክል ነው።
+Save and sign in|አስቀምጥና ግባ
+Join your shop|ሱቅዎን ይቀላቀሉ
+Paste the invitation link from the owner.|ከባለቤቱ የመጣውን የግብዣ ሊንክ ይለጥፉ።
+Open the invitation|ግብዣውን ክፈት
+Join {s}|{s} ይቀላቀሉ
+the shop|ሱቁን
+Choose a password. Next time you sign in with your phone number.|የይለፍ ቃል ይምረጡ። በሚቀጥለው ጊዜ በስልክ ቁጥርዎ ይገባሉ።
+Join|ተቀላቀል
+Invitation link|የግብዣ ሊንክ
+6-digit code|ባለ 6 አሃዝ ኮድ
+Password|የይለፍ ቃል
+Password, 8 letters or more|የይለፍ ቃል፣ 8 ፊደል ወይም በላይ
+Create an owner account|የባለቤት መለያ ፍጠር
+I have an invitation link|የግብዣ ሊንክ አለኝ
+Change the number|ቁጥሩን ቀይር
+Back to sign in|ወደ መግቢያ ተመለስ
+Try the sample shop|የናሙና ሱቁን ይሞክሩ
+As owner|እንደ ባለቤት
+As staff|እንደ ሠራተኛ
+Sample code: {c}. Real SMS codes come when FAWZ is online.|የናሙና ኮድ፦ {c}። እውነተኛ የSMS ኮድ FAWZ ኦንላይን ሲሆን ይመጣል።
+For now this account is kept on this phone only. Do not use a password you use elsewhere.|ለአሁኑ ይህ መለያ በዚህ ስልክ ላይ ብቻ ይቀመጣል። በሌላ ቦታ የሚጠቀሙበትን የይለፍ ቃል አይጠቀሙ።
+Write the 9 digits of your phone number.|የስልክ ቁጥርዎን 9 አሃዞች ይጻፉ።
+Write your password.|የይለፍ ቃልዎን ይጻፉ።
+Open your invitation link first.|መጀመሪያ የግብዣ ሊንክዎን ይክፈቱ።
+The phone number or the password is wrong.|ስልክ ቁጥሩ ወይም የይለፍ ቃሉ ስህተት ነው።
+Write your name.|ስምዎን ይጻፉ።
+Write the shop name.|የሱቁን ስም ይጻፉ።
+There is already a shop on this phone. Sign in to it.|በዚህ ስልክ ላይ ሱቅ አለ። ወደ እሱ ይግቡ።
+This number already has an account. Sign in.|ይህ ቁጥር መለያ አለው። ይግቡ።
+There is no account with this number.|በዚህ ቁጥር መለያ የለም።
+That code is not right.|ኮዱ ትክክል አይደለም።
+This invitation link does not work. Ask the owner for a new one.|ይህ የግብዣ ሊንክ አይሰራም። ባለቤቱን አዲስ ይጠይቁ።
+The report could not be made. Try again.|ሪፖርቱ ሊዘጋጅ አልቻለም። እንደገና ይሞክሩ።
+Preview the report|ሪፖርቱን አስቀድመህ እይ
+Report preview|የሪፖርት ቅድመ እይታ
+Download the PDF|PDF አውርድ
+Making the report…|ሪፖርቱ እየተዘጋጀ ነው…
+Make bigger|አሳድግ
+Make smaller|አሳንስ
+Prepared by|ያዘጋጀው
+Checked by|ያረጋገጠው
+Prepared|የተዘጋጀበት
+Period|ጊዜ
+Monthly financial report|ወርሃዊ የሂሳብ ሪፖርት
+Profit and loss|ትርፍ እና ኪሳራ
+Amounts in birr|መጠኖች በብር
+Gross profit|ጠቅላላ ትርፍ
+Net profit|የተጣራ ትርፍ
+Net loss|የተጣራ ኪሳራ
+Other expenses|ሌሎች ወጪዎች
+Total expenses|ጠቅላላ ወጪ
+Cost of goods sold|የተሸጡ ዕቃዎች ወጪ
+This month|ይህ ወር
+This month so far|ይህ ወር
+Same days before|ባለፈው ወር
+{p} of sales|ከሽያጭ {p}
+{c} on last month|ካለፈው ወር {c}
+What the numbers say|ቁጥሮቹ የሚሉት
+For every 100 birr sold, {n} birr was left after all expenses.|ከእያንዳንዱ 100 ብር ሽያጭ ከሁሉም ወጪ በኋላ {n} ብር ቀርቷል።
+For every 100 birr sold, {n} birr was lost after all expenses.|ከእያንዳንዱ 100 ብር ሽያጭ ከሁሉም ወጪ በኋላ {n} ብር ኪሳራ ሆኗል።
+{p} earned the most: {m}, which is {x} of the gross profit.|{p} ከሁሉም በላይ አትርፏል፦ {m}፣ ከጠቅላላ ትርፍ {x}።
+{p} lost {m} this month.|{p} በዚህ ወር {m} ኪሳራ አስከትሏል።
+{p} now sells below its cost. Its price needs a change.|{p} አሁን ከተገዛበት ዋጋ በታች እየተሸጠ ነው። ዋጋው መቀየር አለበት።
+Customers owed {m} at the end of the period.|በጊዜው መጨረሻ ደንበኞች {m} ዕዳ ነበረባቸው።
+Goods in stock, at cost|በክምችት ያሉ ዕቃዎች በግዢ ዋጋ
+Goods bought|የተገዙ ዕቃዎች
+Cash sales|የጥሬ ገንዘብ ሽያጭ
+Debts paid in cash|በጥሬ ገንዘብ የተከፈለ ዕዳ
+Debts paid|የተከፈለ ዕዳ
+Customers’ debts|የደንበኞች ዕዳ
+Sold on credit|በዱቤ የተሸጠ
+How sales were paid|ሽያጩ የተከፈለበት መንገድ
+On {d}|በ{d}
+Items sold|የተሸጡ ዕቃዎች
+Item|ዕቃ
+Cost|ወጪ
+Margin|በመቶ
+Sold of them|ከእነሱ የተሸጠ
+Notes|ማስታወሻ
+Sales are counted on the day they are made, also when the customer pays later.|ሽያጭ የሚቆጠረው በተሸጠበት ቀን ነው፣ ደንበኛው በኋላ ቢከፍልም።
+The cost of goods is the average price paid for each item.|የዕቃ ወጪ ለእያንዳንዱ ዕቃ የተከፈለው አማካይ ዋጋ ነው።
+Expenses are counted as paid by the owner, not from the cash in the shop.|ወጪዎች በባለቤቱ እንደተከፈሉ ይቆጠራሉ፣ ከሱቁ ጥሬ ገንዘብ አይደለም።
+Tax, loans and the wear of equipment are not included. This report has not been audited.|ታክስ፣ ብድር እና የዕቃ እርጅና አልተካተቱም። ይህ ሪፖርት ኦዲት አልተደረገም።
+Made with FAWZ.|በFAWZ የተዘጋጀ።
+Page {a} of {b}|ገጽ {a} ከ{b}
+Difference|ልዩነት
+Send the link|ሊንኩን ላክ
+We got your request|ጥያቄዎ ደርሶናል
+FAWZ will send a link for a new password to {p}. Open it on this phone.|FAWZ የአዲስ የይለፍ ቃል ሊንክ ወደ {p} ይልካል። በዚህ ስልክ ይክፈቱት።
+For {n}, {s}|ለ{n}፣ {s}
+This phone is full. Connect to the internet so the records can be sent.|ስልኩ ሞልቷል። መዝገቦቹ እንዲላኩ ከኢንተርኔት ጋር ይገናኙ።
+Not recorded: another phone already took the last of {n}.|አልተመዘገበም፦ የመጨረሻው {n} በሌላ ስልክ ተወስዷል።
+Not recorded: the cash was already given.|አልተመዘገበም፦ ጥሬ ገንዘቡ አስቀድሞ ተሰጥቷል።
+Not recorded: this payment was already recorded.|አልተመዘገበም፦ ይህ ክፍያ አስቀድሞ ተመዝግቧል።
+One record was not accepted. Check it and record it again.|አንድ መዝገብ ተቀባይነት አላገኘም። አረጋግጠው እንደገና ይመዝግቡ።
+Sign in again.|እንደገና ይግቡ።
+Records not sent yet: {n}. Connect to the internet before you sign out.|ገና ያልተላኩ መዝገቦች፦ {n}። ከመውጣትዎ በፊት ከኢንተርኔት ጋር ይገናኙ።
+No internet. Records waiting: {n}|ኢንተርኔት የለም። የሚጠብቁ መዝገቦች፦ {n}
+No internet. You can keep working.|ኢንተርኔት የለም። ሥራዎን መቀጠል ይችላሉ።
+This shop is paused|ይህ ሱቅ ለጊዜው ቆሟል
+Your records are safe. Contact FAWZ to open the shop again.|መዝገቦችዎ ደህና ናቸው። ሱቁን እንደገና ለመክፈት FAWZን ያነጋግሩ።
+Try again|እንደገና ይሞክሩ
+Opening your shop…|ሱቅዎ በመክፈት ላይ…
+Message from FAWZ|ከFAWZ መልእክት
+Join {s} on FAWZ|በFAWZ {s}ን ይቀላቀሉ
+Some records are not sent yet. Connect to the internet, then open the link again.|አንዳንድ መዝገቦች ገና አልተላኩም። ከኢንተርኔት ጋር ተገናኝተው ሊንኩን እንደገና ይክፈቱ።
+No internet. Try again when you are connected.|ኢንተርኔት የለም። ሲገናኙ እንደገና ይሞክሩ።
+Too many tries. Wait 15 minutes and try again.|ብዙ ጊዜ ሞክረዋል። 15 ደቂቃ ጠብቀው እንደገና ይሞክሩ።
+This account is blocked. Contact FAWZ.|ይህ አካውንት ታግዷል። FAWZን ያነጋግሩ።
+This shop is paused. Contact FAWZ.|ይህ ሱቅ ለጊዜው ቆሟል። FAWZን ያነጋግሩ።
+This link does not work or was already used. Ask for a new one.|ይህ ሊንክ አይሠራም ወይም ጥቅም ላይ ውሏል። አዲስ ይጠይቁ።
+A shop can have 50 staff.|አንድ ሱቅ 50 ሠራተኞች ሊኖሩት ይችላል።
+Write the phone number of your account. FAWZ will send you a link for a new password.|የአካውንትዎን ስልክ ቁጥር ይጻፉ። FAWZ የአዲስ የይለፍ ቃል ሊንክ ይልክልዎታል።
+Ask for the link|ሊንኩን ጠይቅ
+Records are saved online and shared with your staff.|መዝገቦች በኢንተርኔት ይቀመጣሉ፣ ከሠራተኞችዎም ጋር ይጋራሉ።

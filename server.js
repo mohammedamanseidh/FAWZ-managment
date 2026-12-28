@@ -1,0 +1,292 @@
+// FAWZ online: serves the app at /, the portal at /portal, and the API both use.
+import http from 'node:http';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import { promisify } from 'node:util';
+import pg from 'pg';
+
+const DAY = 864e5, PORT = process.env.PORT || 3000, LIVE = process.env.NODE_ENV === 'production';
+const db = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 8 });
+db.on('error', e => console.error('database', e.message));
+pg.types.setTypeParser(20, Number); // bigint: revisions and times in ms, all below 2^53
+const q = async (s, a = [], c = db) => (await c.query(s, a)).rows;
+const one = async (...a) => (await q(...a))[0];
+async function tx(f) {
+  const c = await db.connect();
+  try { await c.query('begin'); const r = await f(c); await c.query('commit'); return r }
+  catch (e) { await c.query('rollback').catch(() => {}); throw e }
+  finally { c.release() }
+}
+
+// ---------- small parts
+class Stop extends Error { constructor(code, status = 400) { super(code); this.code = code; this.status = status } }
+const need = (ok, code, status) => { if (!ok) throw new Stop(code, status) };
+const rnd = (n = 12) => { const A = 'abcdefghijkmnpqrstuvwxyz23456789', b = crypto.randomBytes(n); return [...b].map(x => A[x % 32]).join('') };
+const sha = s => crypto.createHash('sha256').update(s).digest('hex');
+const scrypt = promisify(crypto.scrypt);
+const seal = async pw => { const s = crypto.randomBytes(16).toString('hex'); return s + ':' + (await scrypt(pw, s, 32)).toString('hex') };
+const right = async (pw, x) => { const [s, h] = (x || 'none:' + '0'.repeat(64)).split(':'), y = await scrypt(String(pw), s, 32); return crypto.timingSafeEqual(y, Buffer.from(h, 'hex')) && !!x };
+const p9 = v => { let d = String(v ?? '').replace(/\D/g, ''); if (d.length > 9 && d.startsWith('251')) d = d.slice(3); return d.replace(/^0/, '') };
+const phone = v => { const d = p9(v); need(d.length === 9, 'phone'); return '0' + d };
+const text = (v, max, code) => { const s = typeof v === 'string' ? v.trim() : ''; need(s && s.length <= max, code); return s };
+const passw = v => { need(typeof v === 'string' && v.length >= 8 && v.length <= 200, 'short'); return v };
+const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+const BANKS = [{ id: 'CBE', n: 'CBE', no: '', col: '#7d2a8c' }, { id: 'Telebirr', n: 'Telebirr', no: '', col: '#6aa81e' }];
+const note = (s, c) => q('insert into log(s) values($1)', [s], c);
+
+// ---------- limits, kept in memory (one server)
+const hits = new Map();
+setInterval(() => { const n = Date.now(); for (const [k, v] of hits) if (v.until < n) hits.delete(k) }, 6e4).unref();
+const over = (k, max) => { const h = hits.get(k); return !!h && h.until > Date.now() && h.n >= max };
+const hit = (k, mins) => { let h = hits.get(k); if (!h || h.until < Date.now()) hits.set(k, h = { n: 0, until: Date.now() + mins * 6e4 }); h.n++ };
+const limit = (k, max, mins) => { need(!over(k, max), 'wait', 429); hit(k, mins) };
+
+// ---------- sessions
+const cookie = (r, n) => (r.headers.cookie || '').split(/; */).map(x => x.split('=')).find(x => x[0] === n)?.[1];
+const setCookie = (res, n, v, days) => res.setHeader('Set-Cookie', `${n}=${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${days * 86400}${LIVE ? '; Secure' : ''}`);
+async function open(res, u, c) {
+  const t = crypto.randomBytes(32).toString('base64url');
+  await q('insert into sessions values($1,$2,$3)', [sha(t), u.id, new Date(Date.now() + 90 * DAY)], c);
+  return () => setCookie(res, 'fawz', t, 90);
+}
+async function user(req) {
+  const t = cookie(req, 'fawz');
+  const u = t && await one('select u.*,s.off shop_off from sessions x join users u on u.id=x.user_id join shops s on s.id=u.shop_id where x.token=$1 and x.until>now()', [sha(t)]);
+  need(u && !u.gone && !u.off, 'signin', 401); need(!u.shop_off, 'paused', 403);
+  u.sid = u.role === 'o' ? 'o' : u.id; return u;
+}
+const who = u => ({ id: u.role === 'o' ? 'o' : u.id, uid: u.id });
+const clash = e => { if (e.code === '23505' && e.constraint === 'users_phone') throw new Stop('taken'); throw e };
+
+// ---------- the records of one shop. The shop row is locked while records are added, so
+// revisions never arrive out of order and two phones cannot sell the same last piece.
+const ID = /^[A-Za-z0-9-]{4,40}$/, C = /^#[0-9a-f]{6}$/i, PIC = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const int = (v, max) => { need(Number.isInteger(v) && v > 0 && v <= max, 'bad'); return v };
+const amt = v => { need(typeof v === 'number' && v > 0 && v <= 1e10, 'bad'); return Math.round(v * 100) / 100 };
+const oneOf = (v, l) => { need(l.includes(v), 'bad'); return v };
+const STAFF = ['move', 'sale', 'loss', 'paid', 'hand'];
+function event(e, banks) {
+  const pays = () => ({ bank: oneOf(e.bank, banks.map(b => b.id)) });
+  return {
+    in: () => { need(/^\d{4}-\d\d-\d\d$/.test(e.date) && !isNaN(Date.parse(e.date)), 'bad'); return { ctn: int(e.ctn, 1e6), ppc: int(e.ppc, 1e5), cost: amt(e.cost), price: e.price ? amt(e.price) : 0, date: e.date } },
+    price: () => ({ price: Number.isFinite(e.price) && e.price > 0 && e.price < 1e10 ? e.price : need(0, 'bad') }),
+    move: () => ({ q: int(e.q, 1e9) }),
+    sale: () => ({ q: int(e.q, 1e9), total: amt(e.total), pay: oneOf(e.pay, ['cash', 'bank', 'credit']), ...(e.from === 'store' ? { from: 'store' } : {}), ...(e.pay === 'bank' ? pays() : {}), ...(e.pay === 'credit' ? { cust: text(e.cust, 60, 'bad') } : {}) }),
+    loss: () => ({ q: int(e.q, 1e9), why: oneOf(e.why, ['Damaged', 'Missing']) }),
+    paid: () => ({ cust: text(e.cust, 60, 'bad'), amt: amt(e.amt), ...(e.bank ? pays() : {}) }),
+    hand: () => ({ amt: amt(e.amt) }),
+    exp: () => ({ n: text(e.n, 60, 'bad'), amt: amt(e.amt) })
+  }[e.k]();
+}
+const stock = (c, shop, g) => one(`select
+  coalesce(sum(case k when 'in' then (d->>'ctn')::numeric*(d->>'ppc')::numeric when 'move' then -(d->>'q')::numeric when 'sale' then case when d->>'from'='store' then -(d->>'q')::numeric end end),0)::float8 store,
+  coalesce(sum(case k when 'move' then (d->>'q')::numeric when 'loss' then -(d->>'q')::numeric when 'sale' then case when d->>'from' is null then -(d->>'q')::numeric end end),0)::float8 shop
+  from events where shop_id=$1 and g=$2 and not void`, [shop, g], c);
+const cash = async (c, shop) => (await one(`select coalesce(sum(case when k='sale' and d->>'pay'='cash' then (d->>'total')::numeric when k='paid' and d->>'bank' is null then (d->>'amt')::numeric when k='hand' then -(d->>'amt')::numeric end),0)::float8 v from events where shop_id=$1 and not void and k in('sale','paid','hand')`, [shop], c)).v;
+const owes = async (c, shop, cust) => (await one(`select coalesce(sum(case when k='sale' then (d->>'total')::numeric else -(d->>'amt')::numeric end),0)::float8 v from events where shop_id=$1 and not void and d->>'cust'=$2 and (k='paid' or k='sale' and d->>'pay'='credit')`, [shop, cust], c)).v;
+
+async function apply(c, u, shop, op, rev) {
+  const boss = u.role === 'o', S = shop.id, now = Date.now();
+  const when = t => Number.isFinite(t) && t > 0 ? Math.min(Math.round(t), now) : now;
+  if (op.op === 'good') {
+    need(boss, 'no'); need(ID.test(op.k), 'bad'); const g = obj(op.d), d = { n: text(g.n, 50, 'bad') };
+    if (g.img) { need(typeof g.img === 'string' && g.img.length < 9e4 && PIC.test(g.img), 'bad'); d.img = g.img }
+    await q('insert into goods values($1,$2,$3,$4) on conflict(shop_id,k) do update set d=$3,rev=$4', [S, op.k, d, rev], c);
+  } else if (op.op === 'ev') {
+    const e = obj(op.e); need(ID.test(e.i), 'bad'); need([...STAFF, 'in', 'price', 'exp'].includes(e.k), 'bad'); need(boss || STAFF.includes(e.k), 'no');
+    if (await one('select 1 from events where shop_id=$1 and i=$2', [S, e.i], c)) return; // sent twice
+    const d = event(e, shop.banks), g = ['in', 'price', 'move', 'sale', 'loss'].includes(e.k) ? e.g : null;
+    if (g != null) {
+      need(ID.test(g) && await one('select 1 from goods where shop_id=$1 and k=$2', [S, g], c), 'stock');
+      if (d.q) { const s = await stock(c, S, g); need(d.q <= s[e.k === 'move' || d.from === 'store' ? 'store' : 'shop'], 'stock') }
+    }
+    if (e.k === 'hand') need(d.amt <= await cash(c, S) + .01, 'cash');
+    if (e.k === 'paid') need(d.amt <= await owes(c, S, d.cust) + .01, 'owes');
+    await q('insert into events(shop_id,i,k,g,by,t,d,rev) values($1,$2,$3,$4,$5,$6,$7,$8)', [S, e.i, e.k, g, u.sid, when(e.t), d, rev], c);
+  } else if (op.op === 'void') {
+    need(ID.test(op.i), 'bad'); const e = await one('select * from events where shop_id=$1 and i=$2 and not void', [S, op.i], c); if (!e) return;
+    need(e.by === u.sid && now - new Date(e.at) < 36e5, 'late');
+    await q('update events set void=true,rev=$3 where shop_id=$1 and i=$2', [S, op.i, rev], c);
+    if (e.g) { const s = await stock(c, S, e.g); need(s.store >= 0 && s.shop >= 0, 'late') }
+    need(await cash(c, S) >= -.01, 'late'); if (e.d.cust) need(await owes(c, S, e.d.cust) >= -.01, 'late');
+    await q(`update chat set void=true,rev=$3 where shop_id=$1 and d->>'ref'=$2`, [S, op.i, rev], c);
+  } else if (op.op === 'chat') {
+    const m = obj(op.m), d = {}; need(ID.test(m.i), 'bad');
+    if (m.calc) { need(Array.isArray(m.calc) && m.calc.length <= 20, 'bad'); d.calc = m.calc.map(x => { need(Array.isArray(x) && Number.isFinite(x[1]), 'bad'); return [text(x[0], 40, 'bad'), x[1]] }) }
+    else if (m.amt) { d.amt = amt(m.amt); need(ID.test(m.ref) && await one(`select 1 from events where shop_id=$1 and i=$2 and k='hand' and not void`, [S, m.ref], c), 'bad'); d.ref = m.ref }
+    else d.text = text(m.text, 1000, 'bad');
+    await q('insert into chat(shop_id,i,by,t,d,rev) values($1,$2,$3,$4,$5,$6) on conflict do nothing', [S, m.i, u.sid, when(m.t), d, rev], c);
+  } else if (op.op === 'banks') {
+    need(boss, 'no'); need(Array.isArray(op.banks) && op.banks.length <= 40, 'bad');
+    shop.banks = op.banks.map(b => { b = obj(b); need(ID.test(b.id) || b.id === 'CBE', 'bad'); need(C.test(b.col), 'bad'); return { id: b.id, n: text(b.n, 24, 'bad'), no: String(b.no ?? '').slice(0, 24), col: b.col, ...(b.off ? { off: true } : {}) } });
+    await q('update shops set banks=$2 where id=$1', [S, JSON.stringify(shop.banks)], c);
+  } else if (op.op === 'name') await q('update users set name=$2 where id=$1', [u.id, text(op.n, 40, 'bad')], c);
+  else if (op.op === 'shop') { need(boss, 'no'); shop.name = text(op.n, 40, 'bad'); await q('update shops set name=$2 where id=$1', [S, shop.name], c) }
+  else throw new Stop('bad');
+}
+async function sync(u, b) {
+  need(b.ops == null || Array.isArray(b.ops) && b.ops.length <= 60, 'bad'); const ops = b.ops || [], bad = [];
+  return tx(async c => {
+    const shop = await one(`select * from shops where id=$1 ${ops.length ? 'for update' : 'for share'}`, [u.shop_id], c); need(!shop.off, 'paused', 403);
+    if (ops.length) {
+      const rev = shop.rev + 1;
+      for (const [n, op] of ops.entries()) {
+        await c.query('savepoint a');
+        try { await apply(c, u, shop, obj(op), rev); await c.query('release savepoint a') }
+        catch (e) { await c.query('rollback to savepoint a'); if (!(e instanceof Stop)) console.error('record refused', e.message); bad.push({ n, why: e instanceof Stop ? e.code : 'bad' }) }
+      }
+      await q('update shops set rev=$2 where id=$1', [shop.id, rev], c); shop.rev = rev;
+    }
+    const since = Number.isInteger(b.since) && b.since >= 0 && b.since <= shop.rev ? b.since : 0, a = [shop.id, since], boss = u.role === 'o';
+    const ev = await q(`select i,k,g,by,t,d,void from events where shop_id=$1 and rev>$2 ${since ? '' : 'and not void'} ${boss ? '' : "and k<>'exp'"} order by t`, a, c);
+    const chat = await q(`select i,by,t,d,void from chat where shop_id=$1 and rev>$2 order by t desc limit 300`, a, c);
+    const goods = await q('select k,d from goods g where shop_id=$1 and (rev>$2 or exists(select 1 from events e where e.shop_id=$1 and e.g=g.k and e.rev>$2 and e.k=\'in\' and not e.void))', a, c);
+    const people = await q('select id,role,name,phone,code,pw is not null ok,gone from users where shop_id=$1 order by made', [shop.id], c), o = people.find(p => p.role === 'o');
+    const msgs = await q('select id,text,(extract(epoch from at)*1000)::float8 t from msgs where (shop_id is null or shop_id=$1) and at>=$2 order by id desc limit 5', [shop.id, shop.joined], c);
+    return {
+      rev: shop.rev, since, now: Date.now(), bad, goods, gone: [...ev, ...chat].filter(x => x.void).map(x => x.i),
+      // staff phones never receive what the goods cost
+      ev: ev.filter(x => !x.void).map(x => ({ i: x.i, k: x.k, ...(x.g ? { g: x.g } : {}), by: x.by, t: x.t, ...x.d, ...(!boss && x.k === 'in' ? { cost: 0 } : {}) })),
+      chat: chat.filter(x => !x.void).reverse().map(x => ({ i: x.i, by: x.by, t: x.t, ...x.d })),
+      meta: {
+        shop: shop.name, owner: o.name, phone: boss ? o.phone : '', banks: shop.banks, msgs, me: who(u),
+        staff: people.filter(p => p.role === 's' && !p.gone).filter(p => boss || p.ok).map(p => ({ id: p.id, n: p.name, ok: p.ok, phone: boss || p.id === u.id ? p.phone : '', ...(boss && !p.ok ? { code: p.code } : {}) })),
+        gone: people.filter(p => p.gone).map(p => ({ id: p.id, n: p.name }))
+      }
+    };
+  });
+}
+
+// ---------- what each address does
+const link = async code => {
+  need(typeof code === 'string' && /^[a-z0-9]{8,40}$/.test(code), 'link');
+  const u = await one('select u.*,s.name shop from users u join shops s on s.id=u.shop_id where u.code=$1 and not u.gone and not u.off and not s.off', [code]);
+  if (u) return { u, kind: 'join' };
+  const r = await one('select u.*,s.name shop from resets r join users u on u.id=r.user_id join shops s on s.id=u.shop_id where r.code=$1 and r.until>now() and not u.gone', [sha(code)]);
+  need(r, 'link'); return { u: r, kind: 'reset' };
+};
+const API = {
+  async signin({ b, ip, res }) {
+    const p = phone(b.phone), k = `in:${p}:${ip}`; need(!over(k, 8) && !over('in:' + p, 40), 'wait', 429);
+    const u = await one('select u.*,s.off shop_off from users u join shops s on s.id=u.shop_id where phone=$1 and not gone', [p]);
+    if (!await right(b.pass, u?.pw)) { hit(k, 15); hit('in:' + p, 15); throw new Stop('wrong') }
+    need(!u.off, 'blocked', 403); need(!u.shop_off, 'paused', 403); hits.delete(k);
+    (await open(res, u))(); return who(u);
+  },
+  async signup({ b, ip, res }) {
+    const name = text(b.name, 40, 'name'), shop = text(b.shop, 40, 'shop'), p = phone(b.phone), pass = passw(b.pass); limit('up:' + ip, 30, 60);
+    const pw = await seal(pass), sid = rnd(), u = { id: rnd(), role: 'o' };
+    const done = await tx(async c => {
+      await q('insert into shops(id,name,banks) values($1,$2,$3)', [sid, shop, JSON.stringify(BANKS)], c);
+      await q(`insert into users(id,shop_id,role,name,phone,pw) values($1,$2,'o',$3,$4,$5)`, [u.id, sid, name, p, pw], c);
+      await note(`${shop} created an account`, c); return open(res, u, c);
+    }).catch(clash); done(); return who(u);
+  },
+  async signout({ req, res }) { const t = cookie(req, 'fawz'); if (t) await q('delete from sessions where token=$1', [sha(t)]); setCookie(res, 'fawz', '', 0); return {} },
+  async forgot({ b, ip }) {
+    const p = phone(b.phone); limit('forgot:' + ip, 20, 60);
+    await q('insert into asks(user_id) select id from users where phone=$1 and not gone on conflict(user_id) do update set at=now()', [p]); return {}; // the same answer whether or not there is an account
+  },
+  async link({ b, ip }) { limit('link:' + ip, 60, 15); const { u, kind } = await link(b.code); return { kind, shop: u.shop, name: u.name, phone: u.phone } },
+  async join({ b, ip, res }) {
+    limit('link:' + ip, 60, 15); const { u, kind } = await link(b.code), pw = await seal(passw(b.pass));
+    const done = await tx(async c => {
+      if (kind === 'join') {
+        const n = await q('update users set name=$2,phone=$3,pw=$4,code=null where id=$1 and code=$5 returning id', [u.id, text(b.name, 40, 'name'), phone(b.phone), pw, b.code], c); need(n.length, 'link');
+        await note(`${text(b.name, 40, 'name')} joined ${u.shop}`, c);
+      } else {
+        need((await q('delete from resets where code=$1 returning code', [sha(b.code)], c)).length, 'link');
+        await q('update users set pw=$2 where id=$1', [u.id, pw], c); await q('delete from resets where user_id=$1', [u.id], c); await q('delete from asks where user_id=$1', [u.id], c); await q('delete from sessions where user_id=$1', [u.id], c);
+      }
+      return open(res, u, c);
+    }).catch(clash); done(); return who(u);
+  },
+  async sync({ req, b }) { const u = await user(req), r = await sync(u, b); await q(`update shops set last=now() where id=$1 and (last is null or last<now()-interval '1 minute')`, [u.shop_id]); return r },
+  async invite({ req, b }) {
+    const u = await user(req); need(u.role === 'o', 'no', 403); const n = text(b.n, 40, 'name'), p = phone(b.phone), id = rnd();
+    need((await one('select count(*)::int n from users where shop_id=$1 and not gone', [u.shop_id])).n < 50, 'many');
+    await q(`insert into users(id,shop_id,role,name,phone,code) values($1,$2,'s',$3,$4,$5)`, [id, u.shop_id, n, p, rnd(16)]).catch(clash); return { id };
+  },
+  async unstaff({ req, b }) {
+    const u = await user(req); need(u.role === 'o', 'no', 403);
+    const r = await one(`update users set gone=true,code=null,pw=null where id=$1 and shop_id=$2 and role='s' returning id`, [String(b.id), u.shop_id]); if (r) await q('delete from sessions where user_id=$1', [r.id]); return {};
+  },
+  async pass({ req, b }) {
+    const u = await user(req); limit('pass:' + u.id, 10, 15); need(await right(b.cur, u.pw), 'wrong'); await q('update users set pw=$2 where id=$1', [u.id, await seal(passw(b.pass))]);
+    await q('delete from sessions where user_id=$1 and token<>$2', [u.id, sha(cookie(req, 'fawz'))]); return {};
+  }
+};
+
+// ---------- the portal of the person who runs FAWZ. It shows accounts, never sales or profit.
+const setup = () => process.env.ADMIN_SETUP || '';
+async function admin(req) { const t = cookie(req, 'fawz_admin'); need(t && await one('select 1 from admin_sessions where token=$1 and until>now()', [sha(t)]), 'signin', 401) }
+const adminIn = async res => { const t = crypto.randomBytes(32).toString('base64url'); await q('insert into admin_sessions values($1,$2)', [sha(t), new Date(Date.now() + 14 * DAY)]); setCookie(res, 'fawz_admin', t, 14) };
+const resetLink = async (id, c) => { const code = rnd(20); await q('delete from resets where user_id=$1', [id], c); await q('insert into resets values($1,$2,$3)', [sha(code), id, new Date(Date.now() + 3 * DAY)], c); return code };
+const person = async id => { const u = await one('select u.*,s.name shop from users u join shops s on s.id=u.shop_id where u.id=$1 and not u.gone', [String(id)]); need(u, 'gone'); return u };
+const ADMIN = {
+  // the setup link works once. A new ADMIN_SETUP value makes a new link, for a forgotten password.
+  async setup({ b, ip, res }) {
+    limit('setup:' + ip, 10, 15); const s = setup(), a = await one('select * from admin');
+    need(s.length >= 20 && crypto.timingSafeEqual(Buffer.from(sha(String(b.code))), Buffer.from(sha(s))) && a?.setup !== sha(s), 'link');
+    const pw = await seal(passw(b.pass)); await q('insert into admin values(1,$1,$2) on conflict(id) do update set pw=$1,setup=$2', [pw, sha(s)]); await q('delete from admin_sessions'); await adminIn(res); return {};
+  },
+  async signin({ b, ip, res }) { need(!over('ad:' + ip, 6) && !over('ad', 40), 'wait', 429); if (!await right(b.pass, (await one('select pw from admin'))?.pw)) { hit('ad:' + ip, 15); hit('ad', 15); throw new Stop('wrong') } await adminIn(res); return {} },
+  async signout({ req, res }) { await q('delete from admin_sessions where token=$1', [sha(cookie(req, 'fawz_admin') || '')]); setCookie(res, 'fawz_admin', '', 0); return {} },
+  async state({ req }) {
+    await admin(req); const ms = c => `(extract(epoch from ${c})*1000)::float8`;
+    const [shops, people, asks, msgs, log] = await Promise.all([
+      q(`select s.id,s.name,s.off,${ms('s.joined')} joined,${ms('s.last')} "last",(select count(*)::int from events e where e.shop_id=s.id and not void) records from shops s order by s.joined desc`),
+      q('select id,shop_id,role,name n,phone,off,pw is not null ok from users where not gone order by made'),
+      q(`select user_id id,${ms('at')} t from asks order by at`), q(`select id,shop_id "to",text,${ms('at')} t from msgs order by id desc limit 50`), q(`select s,${ms('at')} t from log order by id desc limit 12`)]);
+    return { shops: shops.map(s => ({ ...s, owner: people.find(p => p.shop_id === s.id && p.role === 'o'), staff: people.filter(p => p.shop_id === s.id && p.role === 's') })), asks, msgs, log };
+  },
+  async add({ req, b }) {
+    await admin(req); const n = text(b.name, 40, 'shop'), o = text(b.own, 40, 'name'), p = phone(b.phone), sid = rnd(), id = rnd();
+    const code = await tx(async c => { await q('insert into shops(id,name,banks) values($1,$2,$3)', [sid, n, JSON.stringify(BANKS)], c); await q(`insert into users(id,shop_id,role,name,phone) values($1,$2,'o',$3,$4)`, [id, sid, o, p], c); await note(`You added ${n}`, c); return resetLink(id, c) }).catch(clash); return { id, code };
+  },
+  async reset({ req, b }) { await admin(req); const u = await person(b.id); need(u.pw || u.role === 'o', 'invite'); const code = await resetLink(u.id); await q('delete from asks where user_id=$1', [u.id]); await note(`You made a new password link for ${u.name}`); return { code } },
+  async block({ req, b }) { await admin(req); const u = await person(b.id); await q('update users set off=$2 where id=$1', [u.id, !!b.off]); if (b.off) await q('delete from sessions where user_id=$1', [u.id]); await note(`${u.name} was ${b.off ? 'blocked' : 'unblocked'}`); return {} },
+  async pause({ req, b }) { await admin(req); const s = await one('update shops set off=$2 where id=$1 returning name', [String(b.id), !!b.off]); need(s, 'gone'); await note(`${s.name} ${b.off ? 'was paused' : 'is open again'}`); return {} },
+  async msg({ req, b }) { await admin(req); const to = b.to === 'all' ? null : String(b.to); if (to) need(await one('select 1 from shops where id=$1', [to]), 'gone'); await q('insert into msgs(shop_id,text) values($1,$2)', [to, text(b.text, 400, 'bad')]); await note('You sent a message'); return {} },
+  async unmsg({ req, b }) { await admin(req); await q('delete from msgs where id=$1', [Number(b.id) || 0]); return {} }
+};
+
+// ---------- files
+const FILES = {};
+const put = (path, file, type) => {
+  const body = fs.readFileSync(new URL('./dist/' + file, import.meta.url)), h = { 'Content-Type': type, 'Cache-Control': type.startsWith('image') ? 'public, max-age=86400' : 'no-cache', ETag: `"${sha(body).slice(0, 20)}"` };
+  if (type.startsWith('text/html')) { // only the page's own script may run
+    const s = [...body.toString().matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${crypto.createHash('sha256').update(m[1]).digest('base64')}'`).join(' ');
+    h['Content-Security-Policy'] = `default-src 'none'; script-src ${s}; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
+  }
+  FILES[path] = { body, h };
+};
+put('/', 'index.html', 'text/html; charset=utf-8'); put('/portal', 'portal.html', 'text/html; charset=utf-8'); put('/sw.js', 'sw.js', 'text/javascript'); put('/manifest.json', 'manifest.json', 'application/manifest+json'); put('/icon.png', 'icon.png', 'image/png');
+
+const body = req => new Promise((ok, no) => { let n = 0; const a = []; req.on('data', d => { n += d.length; if (n > 6e6) { no(new Stop('big', 413)); req.destroy() } else a.push(d) }); req.on('end', () => { try { ok(obj(JSON.parse(Buffer.concat(a).toString() || '{}'))) } catch { no(new Stop('bad')) } }); req.on('error', no) });
+const server = http.createServer(async (req, res) => {
+  const path = new URL(req.url, 'http://x').pathname.replace(/(.)\/$/, '$1');
+  const send = (s, o) => { res.writeHead(s, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(o)) };
+  res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Referrer-Policy', 'no-referrer'); if (LIVE) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
+  try {
+    if (path === '/health') { await q('select 1'); return send(200, { ok: true }) }
+    const m = path.match(/^\/(api|admin)\/([a-z]+)$/);
+    if (m) {
+      const T = m[1] === 'api' ? API : ADMIN; need(Object.hasOwn(T, m[2]), 'none', 404); need(req.method === 'POST', 'method', 405);
+      need((req.headers['content-type'] || '').startsWith('application/json'), 'bad'); // another site cannot send this without asking first
+      const o = req.headers.origin; need(!o || new URL(o).host === req.headers.host, 'bad', 403);
+      const ip = String(req.headers['x-real-ip'] || req.socket.remoteAddress);
+      return send(200, await T[m[2]]({ req, res, ip, b: await body(req) }));
+    }
+    const f = FILES[path]; if (!f || !['GET', 'HEAD'].includes(req.method)) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found') }
+    if (req.headers['if-none-match'] === f.h.ETag) { res.writeHead(304, f.h); return res.end() }
+    res.writeHead(200, f.h); res.end(req.method === 'HEAD' ? '' : f.body);
+  } catch (e) {
+    if (!(e instanceof Stop)) console.error(path, e);
+    if (!res.headersSent) send(e instanceof Stop ? e.status : 500, { e: e instanceof Stop ? e.code : 'server' });
+  }
+});
+for (let n = 1; ; n++) try { await db.query(fs.readFileSync(new URL('./schema.sql', import.meta.url), 'utf8')); break } catch (e) { console.error('waiting for the database:', e.message); if (n > 20) process.exit(1); await new Promise(r => setTimeout(r, 3000)) }
+setInterval(() => db.query('delete from sessions where until<now(); delete from admin_sessions where until<now(); delete from resets where until<now()').catch(() => {}), 36e5).unref();
+server.listen(PORT, () => console.log('FAWZ is running on', PORT));
+process.on('SIGTERM', () => server.close(() => db.end().then(() => process.exit(0))));
