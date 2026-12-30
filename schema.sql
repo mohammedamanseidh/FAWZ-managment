@@ -28,3 +28,19 @@ create table if not exists msgs(id bigserial primary key, shop_id text reference
 create table if not exists log(id bigserial primary key, s text not null, at timestamptz not null default now());
 create table if not exists admin(id int primary key check(id=1), pw text not null, setup text not null);
 create table if not exists admin_sessions(token text primary key, until timestamptz not null);
+-- an owner has up to three shops around one shared store. Staff belong to one shop.
+alter table shops add column if not exists places jsonb not null default '[{"id":"1","n":""}]';
+alter table users add column if not exists place text not null default '1';
+alter table users add column if not exists fresh bigint not null default 0;
+-- the first month is free, then the owner buys more time. plan is what was bought last: {"p":"year","n":2}
+alter table shops add column if not exists until timestamptz not null default now()+interval '30 days';
+alter table shops add column if not exists plan jsonb;
+create table if not exists settings(k text primary key, d jsonb not null);
+create table if not exists promos(code text primary key, name text not null, pct int not null default 0, off boolean not null default false, made timestamptz not null default now());
+create table if not exists buys(
+  id text primary key, shop_id text not null references shops(id), plan text not null, n int not null, list numeric not null, pay numeric not null,
+  promo text references promos(code), bank text not null, ref text not null, state text not null default 'wait' check(state in('wait','ok','no')),
+  at timestamptz not null default now(), done timestamptz);
+create unique index if not exists buys_one on buys(shop_id) where state='wait';
+create unique index if not exists buys_ref on buys(lower(ref)) where state<>'no';
+create table if not exists codes(k text primary key, h text not null, tries int not null default 0, until timestamptz not null);

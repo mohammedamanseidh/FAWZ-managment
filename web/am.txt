@@ -484,3 +484,94 @@ No sales this week yet.|በዚህ ሳምንት ገና ሽያጭ የለም።
 Write the name of your shop and choose a password.|የሱቅዎን ስም ይጻፉ እና የይለፍ ቃል ይምረጡ።
 Get the Android app|የAndroid መተግበሪያውን ያውርዱ
 Install FAWZ on this phone|FAWZን በዚህ ስልክ ላይ ይጫኑ
+Shop {n}|ሱቅ {n}
+All shops|ሁሉም ሱቆች
+Send {n} to {s}|{n} ወደ {s} ይላኩ
+Shops|ሱቆች
+Add a shop|ሱቅ ይጨምሩ
+Expenses for all shops together show only in All.|ለሁሉም ሱቆች የሆኑ ወጪዎች በ"ሁሉም" ውስጥ ብቻ ይታያሉ።
+In each shop|በእያንዳንዱ ሱቅ
+Up to 3 shops share one store.|እስከ 3 ሱቆች አንድ መጋዘን ይጋራሉ።
+{n} staff|{n} ሠራተኞች
+Staff see only their own shop. They sell, bring goods from the store and chat with you. They do not see buying prices or profit.|ሠራተኞች የራሳቸውን ሱቅ ብቻ ያያሉ። ይሸጣሉ፣ ከመጋዘን ዕቃ ያመጣሉ፣ ከእርስዎ ጋር ይጻጻፋሉ። የግዢ ዋጋና ትርፍ አያዩም።
+{q} of {n} came back to the store|{q} {n} ወደ መጋዘን ተመልሷል
+No messages yet|እስካሁን መልእክት የለም
+Each staff member has a private chat with you.|እያንዳንዱ ሠራተኛ ከእርስዎ ጋር የግል ውይይት አለው።
+Cash in {s}|በ{s} ያለ ጥሬ ገንዘብ
+Say hello to {n}.|ለ{n} ሰላም ይበሉ።
+Say hello to the owner.|ለባለቤቱ ሰላም ይበሉ።
+Sell from {s}|ከ{s} ይሽጡ
+Works in|የሚሠራበት
+Change the shop|ሱቁን ይቀይሩ
+Close this shop|ይህን ሱቅ ዝጋ
+It uses the same store. You see all shops together or each one alone.|ተመሳሳዩን መጋዘን ይጠቀማል። ሁሉንም ሱቆች አንድ ላይ ወይም እያንዳንዱን ለብቻ ያያሉ።
+Name of your first shop|የመጀመሪያው ሱቅዎ ስም
+Name of the new shop|የአዲሱ ሱቅ ስም
+Add the shop|ሱቁን ጨምር
+Close {s}?|{s} ይዘጋ?
+Goods left in this shop go back to the store. Its old sales stay in the report.|በዚህ ሱቅ የቀሩ ዕቃዎች ወደ መጋዘን ይመለሳሉ። የቀድሞ ሽያጮች በሪፖርቱ ይቆያሉ።
+Remove this staff member|ይህን ሠራተኛ አስወግድ
+Your subscription is for fewer shops. Buy it for more shops first.|የደንበኝነት ክፍያዎ ለጥቂት ሱቆች ነው። መጀመሪያ ለተጨማሪ ሱቆች ይግዙ።
+Move the staff of this shop to another shop first.|መጀመሪያ የዚህን ሱቅ ሠራተኞች ወደ ሌላ ሱቅ ያዛውሩ።
+You already have a shop with this name.|በዚህ ስም ሱቅ አለዎት።
+Saved|ተቀምጧል
+{s} is open|{s} ተከፍቷል
+The shop is closed|ሱቁ ተዘግቷል
+{n} now works in {s}|{n} አሁን በ{s} ይሠራል
+Shops, bank accounts and names|ሱቆች፣ የባንክ ሂሳቦችና ስሞች
+Cash in the shops|በሱቆቹ ያለ ጥሬ ገንዘብ
+Send the code again|ኮዱን እንደገና ላክ
+Subscription|የደንበኝነት ክፍያ
+The subscription has ended|የደንበኝነት ጊዜው አልቋል
+The owner can buy more time in FAWZ. Your records are safe.|ባለቤቱ በFAWZ ተጨማሪ ጊዜ መግዛት ይችላሉ። መዝገቦችዎ ደህና ናቸው።
+A new code is on its way|አዲስ ኮድ እየመጣ ነው
+Free month: {d}|ነፃ ወር፦ {d}
+Your payment is being checked.|ክፍያዎ እየታየ ነው።
+Buy a subscription to keep working.|ሥራዎን ለመቀጠል የደንበኝነት ክፍያ ይግዙ።
+Free month|ነፃ ወር
+Buy|ይግዙ
+Opening…|በመክፈት ላይ…
+Your subscription|የደንበኝነት ክፍያዎ
+Your free month|ነፃ ወርዎ
+Your subscription has ended|የደንበኝነት ጊዜዎ አልቋል
+Your free month has ended|ነፃ ወርዎ አልቋል
+Until {d}|እስከ {d}
+Your records are safe. Buy a subscription to open them.|መዝገቦችዎ ደህና ናቸው። ለመክፈት የደንበኝነት ክፍያ ይግዙ።
+We are checking your payment|ክፍያዎን እያየን ነው
+FAWZ confirms it, then your time is added by itself.|FAWZ ካረጋገጠ በኋላ ጊዜዎ በራሱ ይጨመራል።
+Transaction number|የግብይት ቁጥር
+Cancel and write it again|ሰርዝና እንደገና ጻፍ
+Buying opens soon. FAWZ will send you a message.|መግዛት በቅርቡ ይጀምራል። FAWZ መልእክት ይልክልዎታል።
+{n}% off|{n}% ቅናሽ
+{m} a month|በወር {m}
+Your last payment was not confirmed. Check the transaction number and send it again, or contact FAWZ.|የመጨረሻው ክፍያዎ አልተረጋገጠም። የግብይት ቁጥሩን አይተው እንደገና ይላኩ፣ ወይም FAWZን ያነጋግሩ።
+How many shops?|ስንት ሱቆች?
+The price is for all of them. Your staff do not pay.|ዋጋው ለሁሉም ነው። ሠራተኞችዎ አይከፍሉም።
+You have {n} shops open.|{n} ክፍት ሱቆች አሉዎት።
+This plan has no price yet.|ይህ ዕቅድ ገና ዋጋ የለውም።
+Promo code (optional)|የማስተዋወቂያ ኮድ (አማራጭ)
+Use|ተጠቀም
+Discount {n}%|ቅናሽ {n}%
+Promo code {c}|የማስተዋወቂያ ኮድ {c}
+Added|ተጨምሯል
+To pay|የሚከፈል
+Runs until|የሚያበቃው
+1. Send {m} to one of these accounts|1. {m} ከእነዚህ ሂሳቦች ወደ አንዱ ይላኩ
+2. Write the transaction number of your payment|2. የክፍያዎን የግብይት ቁጥር ይጻፉ
+I have paid|ከፍያለሁ
+Choose the account you paid to.|የከፈሉበትን ሂሳብ ይምረጡ።
+Write the transaction number.|የግብይት ቁጥሩን ይጻፉ።
+The SMS could not be sent. Try again in a moment.|ኤስኤምኤሱ አልተላከም። ትንሽ ቆይተው ይሞክሩ።
+You can have 3 shops.|3 ሱቆች ሊኖሩዎት ይችላሉ።
+This promo code does not work.|ይህ የማስተዋወቂያ ኮድ አይሠራም።
+You already sent a payment. FAWZ is checking it.|ክፍያ አስቀድመው ልከዋል። FAWZ እያየው ነው።
+This transaction number was already used.|ይህ የግብይት ቁጥር አስቀድሞ ጥቅም ላይ ውሏል።
+You have more shops than this. Close a shop or choose more shops.|ከዚህ የበለጡ ሱቆች አሉዎት። አንድ ሱቅ ይዝጉ ወይም ተጨማሪ ሱቆች ይምረጡ።
+{n} day left|{n} ቀን ይቀራል
+{n} days left|{n} ቀናት ይቀራሉ
+{n} shop|{n} ሱቅ
+{n} shops|{n} ሱቆች
+1 month|1 ወር
+6 months|6 ወር
+1 year|1 ዓመት
+We sent a 6-digit code by SMS to {p}.|ባለ 6 አሃዝ ኮድ በኤስኤምኤስ ወደ {p} ልከናል።
