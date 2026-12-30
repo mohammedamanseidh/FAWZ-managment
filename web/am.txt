@@ -578,3 +578,20 @@ We sent a 6-digit code by SMS to {p}.|ባለ 6 አሃዝ ኮድ በኤስኤም�
 Subscription, free month|የደንበኝነት ክፍያ፣ ነፃ ወር
 This is the sample shop. You buy in your own account.|ይህ የናሙና ሱቅ ነው። የሚገዙት በራስዎ መለያ ነው።
 Go to my own shop|ወደ ራሴ ሱቅ ሂድ
+Notifications|ማሳወቂያዎች
+{w} sold {q} of {n}|{w} {q} {n} ሸጧል
+1 piece|1 ፍሬ
+{n} pieces|{n} ፍሬ
+{n} new sales|{n} አዲስ ሽያጮች
+No sales by staff yet|ሠራተኞች እስካሁን አልሸጡም
+When your staff sell something, you see it here.|ሠራተኞችዎ ሲሸጡ እዚህ ያያሉ።
+Notifications are on|ማሳወቂያዎች በርተዋል
+This phone tells you when your staff sell, also when FAWZ is closed.|ሠራተኞችዎ ሲሸጡ ይህ ስልክ ያሳውቅዎታል፣ FAWZ ተዘግቶም ቢሆን።
+Know when your staff sell|ሠራተኞችዎ ሲሸጡ ይወቁ
+Install the newest FAWZ app to get notifications when it is closed.|FAWZ ተዘግቶም ማሳወቂያ ለማግኘት አዲሱን መተግበሪያ ይጫኑ።
+On iPhone: tap Share, then Add to Home Screen, and open FAWZ from there.|በiPhone፦ Share ከዚያ Add to Home Screen ይንኩ፣ FAWZን ከዚያ ይክፈቱ።
+Notifications are blocked for FAWZ. Allow them in the settings of your phone or browser.|ለFAWZ ማሳወቂያ ታግዷል። በስልክዎ ወይም በብራውዘርዎ ቅንብር ይፍቀዱ።
+Get a notification on this phone, also when FAWZ is closed.|FAWZ ተዘግቶም ቢሆን በዚህ ስልክ ማሳወቂያ ያግኙ።
+Turn on notifications|ማሳወቂያዎችን አብራ
+Get the new app|አዲሱን መተግበሪያ ያግኙ
+This browser could not turn on notifications.|ይህ ብራውዘር ማሳወቂያ ማብራት አልቻለም።

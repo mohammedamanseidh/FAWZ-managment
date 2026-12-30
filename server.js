@@ -3,6 +3,7 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import { promisify } from 'node:util';
+import * as webpush from 'web-push';
 import pg from 'pg';
 
 const DAY = 864e5, PORT = process.env.PORT || 3000, LIVE = process.env.NODE_ENV === 'production';
@@ -205,6 +206,25 @@ async function proved(p, kind, code) {
 }
 
 // ---------- what each address does
+// ---------- notifications: who sold what, to the phones of the owner
+const PUSHERS = /(^|\.)(fcm\.googleapis\.com|push\.services\.mozilla\.com|push\.apple\.com|notify\.windows\.com)$/;
+let keys; const vapid = async () => { if (!keys) { await q("insert into settings values('vapid',$1) on conflict do nothing", [webpush.generateVAPIDKeys()]); keys = await conf('vapid') } return keys };
+async function saleNews(shop, where, rev, lang) {
+  const l = await q(`select e.d,e.by,g.d->>'n' item,u.name from events e join goods g on g.shop_id=e.shop_id and g.k=e.g left join users u on u.shop_id=e.shop_id and u.id=e.by where e.shop_id=$1 and e.${where} and e.k='sale' and e.by<>'o' and not e.void order by e.t desc limit 200`, [shop, rev]); if (!l.length) return null;
+  const am = lang === 'am', n = v => Math.round(v * 100) / 100, birr = v => n(v).toLocaleString('en') + (am ? ' ብር' : ' birr'), ps = (await one('select places from shops where id=$1', [shop])).places, at = id => ps.length > 1 ? ps.find(p => p.id === (id || '1'))?.n : '';
+  const all = birr(l.reduce((a, e) => a + e.d.total, 0)), one1 = l[0], q1 = one1.d.q, w = one1.name || '';
+  if (l.length === 1) return { n: 1, title: am ? `${w} ${q1} ፍሬ ${one1.item} ሸጧል` : `${w} sold ${q1} ${q1 === 1 ? 'piece' : 'pieces'} of ${one1.item}`, body: [all, at(one1.d.sh)].filter(Boolean).join(', ') };
+  return { n: l.length, title: am ? `${l.length} አዲስ ሽያጮች፣ ${all}` : `${l.length} new sales, ${all}`, body: [...new Set(l.map(e => e.name).filter(Boolean))].join(', ') };
+}
+async function tell(u, rev) {
+  const to = await q("select p.* from pushes p join users u on u.id=p.user_id where u.shop_id=$1 and u.role='o' and not u.off", [u.shop_id]); if (!to.length) return; const k = await vapid();
+  await Promise.all(to.map(async p => {
+    const m = await saleNews(u.shop_id, 'rev=$2', rev, p.lang); if (!m) return;
+    const x = webpush.generateRequestDetails({ endpoint: p.url, keys: p.keys }, JSON.stringify({ title: m.title, body: m.body, tag: 'sale-' + rev }), { vapidDetails: { subject: 'https://fawz-production.up.railway.app', ...k }, TTL: 86400, urgency: 'high' });
+    const r = await fetch(x.endpoint, { method: 'POST', headers: x.headers, body: x.body, redirect: 'error', signal: AbortSignal.timeout(10000) });
+    if (r.status === 404 || r.status === 410) await q('delete from pushes where url=$1', [p.url]); else if (!r.ok) console.error('notification refused', r.status);
+  }));
+}
 const link = async code => {
   need(typeof code === 'string' && /^[a-z0-9]{8,40}$/.test(code), 'link');
   const u = await one('select u.*,s.name shop from users u join shops s on s.id=u.shop_id where u.code=$1 and not u.gone and not u.off and not s.off', [code]);
@@ -261,7 +281,7 @@ const API = {
       return open(res, u, c);
     }).catch(clash); done(); return who(u);
   },
-  async sync({ req, b }) { const u = await user(req), r = await sync(u, b); await q(`update shops set last=now() where id=$1 and (last is null or last<now()-interval '1 minute')`, [u.shop_id]); return r },
+  async sync({ req, b }) { const u = await user(req), r = await sync(u, b); if (u.role !== 'o' && (b.ops || []).some(o => o?.op === 'ev' && o.e?.k === 'sale')) tell(u, r.rev).catch(e => console.error('notification', e.message)); await q(`update shops set last=now() where id=$1 and (last is null or last<now()-interval '1 minute')`, [u.shop_id]); return r },
   async invite({ req, b }) {
     const u = await user(req); need(u.role === 'o', 'no', 403); const n = text(b.n, 40, 'name'), p = phone(b.phone), id = rnd(), sh = String(b.sh || '1');
     need(opened(await one('select places from shops where id=$1', [u.shop_id])).some(x => x.id === sh), 'bad');
@@ -292,6 +312,20 @@ const API = {
       } else throw new Stop('bad');
       await q('update shops set places=$2,rev=$3 where id=$1', [s.id, JSON.stringify(P), rev], c); return { id: P[P.length - 1].id };
     });
+  },
+  // ---- notifications for the owner when the staff sell
+  async pushkey({ req }) { await user(req); return { key: (await vapid()).publicKey } },
+  async push({ req, b }) {
+    const u = await user(req, true); if (b.off) { await q('delete from pushes where url=$1 and user_id=$2', [String(b.off), u.id]); return {} }
+    need(u.role === 'o', 'no', 403); const s = obj(b.sub), k = obj(s.keys); let host; try { const x = new URL(s.endpoint); need(x.protocol === 'https:' || !LIVE, 'bad'); host = x.host } catch { throw new Stop('bad') }
+    need(PUSHERS.test(host) || !LIVE && host.startsWith('localhost'), 'bad'); need(s.endpoint.length < 1000 && /^[\w-]{80,100}={0,2}$/.test(k.p256dh) && /^[\w-]{20,26}={0,2}$/.test(k.auth), 'bad');
+    await q('insert into pushes(url,user_id,keys,lang) values($1,$2,$3,$4) on conflict(url) do update set user_id=$2,keys=$3,lang=$4,at=now()', [s.endpoint, u.id, { p256dh: k.p256dh, auth: k.auth }, b.lang === 'am' ? 'am' : 'en']);
+    await q('delete from pushes where user_id=$1 and url not in(select url from pushes where user_id=$1 order by at desc limit 10)', [u.id]); return {};
+  },
+  // the Android app asks this now and then while it is closed
+  async alerts({ req, b }) {
+    const u = await user(req); need(u.role === 'o', 'no', 403); const s = await one('select rev from shops where id=$1', [u.shop_id]), since = Number.isInteger(b.since) && b.since >= 0 && b.since <= s.rev ? b.since : s.rev;
+    return { rev: s.rev, ...(since < s.rev ? await saleNews(u.shop_id, 'rev>$2', since, b.lang) : null) };
   },
   // ---- subscription, for the owner only
   async prices() { const p = await conf('plans'); return { price: p.price || {}, off: p.off || {} } }, // also on the website

@@ -21,7 +21,7 @@ async function pull(){if(!net())return;if(busy){again=true;return}busy=true;cons
     // a copy taken from the start replaces everything except what still waits to be sent
     if(!r.since){S.ev=S.ev.filter(e=>keepEv.has(e.i));S.chat=S.chat.filter(m=>keepChat.has(m.i));const w=new Set(wait.filter(o=>o.op==='good').map(o=>o.k));for(const k in S.goods)if(!w.has(k))delete S.goods[k]}
     r.goods.forEach(g=>{S.goods[g.k]=g.d});
-    const mix=(a,b)=>{const m=new Map(a.map(x=>[x.i,x]));b.forEach(x=>{if(!drop.has(x.i))m.set(x.i,x)});lost.forEach(i=>m.delete(i));return[...m.values()].filter(x=>!lost.has(x.ref)).sort((x,y)=>x.t-y.t)};
+    const had=new Set(S.ev.map(e=>e.i)),news0=S.read.bell||0;const mix=(a,b)=>{const m=new Map(a.map(x=>[x.i,x]));b.forEach(x=>{if(!drop.has(x.i))m.set(x.i,x)});lost.forEach(i=>m.delete(i));return[...m.values()].filter(x=>!lost.has(x.ref)).sort((x,y)=>x.t-y.t)};
     S.ev=mix(S.ev,r.ev);S.chat=mix(S.chat,r.chat).slice(-400);
     const has=new Set(S.ev.filter(e=>e.k==='in').map(e=>e.g));for(const k in S.goods)if(!has.has(k))delete S.goods[k];
     if(!wait.some(o=>['banks','name','shop'].includes(o.op))){const m=JSON.stringify(r.meta);if(m!==JSON.stringify(S.meta)){S.meta=r.meta;const{shop,owner,phone,banks,staff,gone,msgs}=r.meta;Object.assign(S,{shop,owner,phone,banks,staff,gone,msgs,places:r.meta.places,sub:r.meta.sub});changed=true}}
@@ -30,6 +30,8 @@ async function pull(){if(!net())return;if(busy){again=true;return}busy=true;cons
     if(r.ev.length||r.chat.length||r.goods.length||lost.size||bad.length||!r.since)changed=true;
     save();if(U.over&&U.over.k==='item'&&!S.goods[U.over.v])U.over=null;
     if(changed||stale||was)refresh();
+    if(own()&&r.since&&!(U.over&&U.over.k==='bell'))ping(r.ev.filter(e=>e.k==='sale'&&e.by!=='o'&&!had.has(e.i)&&S.goods[e.g]&&e.t>news0));
+    if(APP&&APP.mark&&!document.hidden)APP.mark(own()?String(S.rev):'',lang);
     const b=bad.find(x=>x.op.op!=='chat');if(b)toast(refused(b));
     if(wait.length)again=true;else update(r.v);
   }catch(e){if(!net()||sess.id!==me0)return;
@@ -40,12 +42,22 @@ async function pull(){if(!net())return;if(busy){again=true;return}busy=true;cons
 const refused=b=>{const e=b.op.e||{},g=S.goods[e.g],n=g?g.n:'';return b.op.op==='void'?t('Later records depend on this one, so it stays.'):b.why==='stock'?t('Not recorded: another phone already took the last of {n}.',{n}):b.why==='cash'?t('Not recorded: the cash was already given.'):b.why==='owes'?t('Not recorded: this payment was already recorded.'):t('One record was not accepted. Check it and record it again.')};
 // the session ended on the server: the shop leaves this phone, records not yet sent wait for the same person
 function gone(){LS.del(KEY('own'));halt='';S=blank();S.banks=firstBanks();K=books();leave('in');aFail(t('Sign in again.'))}
-async function signOut(){closeSheet();if(OUT.get().length)await pull();if(OUT.get().length&&!halt)return toast(t('Records not sent yet: {n}. Connect to the internet before you sign out.',{n:OUT.get().length}));const ph=p9(account().phone||'');try{await call('signout')}catch(e){if(e.code==='net')return toast(why(e))}
+async function signOut(){closeSheet();await alertsOff();if(OUT.get().length)await pull();if(OUT.get().length&&!halt)return toast(t('Records not sent yet: {n}. Connect to the internet before you sign out.',{n:OUT.get().length}));const ph=p9(account().phone||'');try{await call('signout')}catch(e){if(e.code==='net')return toast(why(e))}
   ['fawz-me','fawz-out',KEY('own')].forEach(LS.del);halt='';mode='own';S=blank();S.banks=firstBanks();K=books();leave('in',{phone:ph})}
 // ---------- small screens
 const netBar=()=>net()&&offline?`<p class="netbar" role="status">${OUT.get().length?t('No internet. Records waiting: {n}',{n:OUT.get().length}):t('No internet. You can keep working.')}</p>`:'';
 const stopped=app=>{if(halt==='ended'){const top=`<header class="top"><span></span><h1>${t('Subscription')}</h1><span></span></header>`,out=btn(t('Sign out'),'out','','alt','out');app.innerHTML=own()?`${top}<main class="main">${subPage()}${out}</main>`:`<main class="main">${empty('lock',t('The subscription has ended'),t('The owner can buy more time in FAWZ. Your records are safe.'),btn(t('Try again'),'retry')+out)}</main>`;return}app.innerHTML=`<main class="main">${empty('lock',t('This shop is paused'),t('Your records are safe. Contact FAWZ to open the shop again.'),btn(t('Try again'),'retry')+btn(t('Sign out'),'out','','alt','out'))}</main>`};
 const news=()=>{if(!net())return'';const m=(S.msgs||[]).find(x=>x.id>LS.get('fawz-seen',0));return(S.ready?'':`<p class="note" role="status">${t('Opening your shop…')}</p>`)+(m?`<section class="card news"><div class="row"><span class="ci">${I('chat')}</span><b class="grow">${t('Message from FAWZ')}</b><button type="button" class="ib end" data-a="seen" data-v="${m.id}" aria-label="${t('Close')}">${I('close')}</button></div><p>${E(m.text)}</p></section>`:'')};
+// ---------- a notification on the phone when the staff sell and FAWZ is closed
+const PUSH=!APP&&'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;let pushOn=false;
+const alertsAre=()=>APP?APP.alerts?APP.alertsOn()?'on':APP.alertsNo&&APP.alertsNo()?'no':'off':'old':!PUSH?/iPhone|iPad/.test(navigator.userAgent)?'ios':'none':Notification.permission==='denied'?'no':pushOn?'on':'off';
+function alertCard(){if(!net())return'';const a=alertsAre();if(a==='on')return`<section class="card bellc"><div class="row"><span class="ci">${I('bell')}</span><span class="grow"><b>${t('Notifications are on')}</b><span class="sub">${t('This phone tells you when your staff sell, also when FAWZ is closed.')}</span></span></div></section>`;
+  if(a==='none')return'';return`<section class="card bellc">${head('bell',t('Know when your staff sell'),a==='old'?t('Install the newest FAWZ app to get notifications when it is closed.'):a==='ios'?t('On iPhone: tap Share, then Add to Home Screen, and open FAWZ from there.'):a==='no'?t('Notifications are blocked for FAWZ. Allow them in the settings of your phone or browser.'):t('Get a notification on this phone, also when FAWZ is closed.'))}${a==='off'?btn(t('Turn on notifications'),'alerts','','','bell'):a==='old'?`<a class="btn" href="/fawz.apk">${t('Get the new app')}</a>`:''}</section>`}
+const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+async function pushStart(){const w=await navigator.serviceWorker.ready;let x=await w.pushManager.getSubscription();if(!x)x=await w.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64((await call('pushkey')).key)});await call('push',{sub:x.toJSON(),lang});pushOn=true}
+async function alertsOff(){try{if(APP&&APP.mark)APP.mark('',lang);if(!PUSH)return;const w=await navigator.serviceWorker.getRegistration(),x=w&&await w.pushManager.getSubscription();if(x){await call('push',{off:x.endpoint});await x.unsubscribe()}pushOn=false}catch(e){}}
+window.fawzAlerts=()=>{if(APP.mark&&own())APP.mark(String(S.rev),lang);draw(true)}; // the Android app calls this after the question to the owner
+A.alerts=async()=>{if(APP)return APP.alerts();try{if(await Notification.requestPermission()!=='granted')return draw(true);await pushStart();draw(true);toast(t('Notifications are on'))}catch(e){console.error(e);toast(e.code?why(e):t('This browser could not turn on notifications.'))}};
 const joinLink=c=>location.origin+'/#join/'+c;
 async function inviteOnline(d){const n=(d.n||'').trim(),phone=(d.phone||'').trim();if(!n)return fail(t('Write the name.'));if(p9(phone).length!==9)return fail(t('Write the full phone number.'));if(AU.busy)return;AU.busy=true;
   try{const r=await call('invite',{n,phone,sh:d.sh});S.rev=S.rev||0;await fresh();U.d={id:r.id};draw(true);drawSheet()}catch(e){fail(e.code==='taken'?t('This number already has an account.'):why(e))}finally{AU.busy=false}}
@@ -104,12 +116,13 @@ Object.assign(A,{subagain:()=>{U.d.asked=0;U.d.fail='';draw(true)},slots:v=>{U.d
   buy:async()=>{const d=U.d,a=d.info.pay[d.to],bad=s=>{d.berr=s;draw(true)};if(!a)return bad(t('Choose the account you paid to.'));if(!(d.ref||'').trim())return bad(t('Write the transaction number.'));if(AU.busy)return;AU.busy=true;try{await call('buy',{n:+d.n,plan:d.plan,promo:d.promoOk||'',bank:a.n+' '+a.no,ref:d.ref});U.d={};await subLoad();pull();const m=document.querySelector('.over .main')||document.querySelector('.main');if(m)m.scrollTop=0}catch(e){bad(why(e))}finally{AU.busy=false}},
   unbuy:async()=>{try{await call('unbuy');U.d={};await subLoad();pull()}catch(e){toast(why(e))}}});
 async function openLink(code){const r=await call('link',{code});AU.f={link:code,shop:r.shop,shop0:r.shop,name:r.name,phone:p9(r.phone)};aGo(r.kind)}
-async function readLink(){if(location.hash==='#start'){history.replaceState(null,'',location.pathname);if(!sess){aGo('up')}return}const h=location.hash.match(/^#(join|new-password)\/([a-z0-9]+)$/);if(!h)return;history.replaceState(null,'',location.pathname);
+async function readLink(){if(location.hash==='#bell'){history.replaceState(null,'',location.pathname);if(net()&&own()){closeSheet();A.bell()}return}if(location.hash==='#start'){history.replaceState(null,'',location.pathname);if(!sess){aGo('up')}return}const h=location.hash.match(/^#(join|new-password)\/([a-z0-9]+)$/);if(!h)return;history.replaceState(null,'',location.pathname);
   if(net()&&OUT.get().length){await fresh();if(OUT.get().length)return toast(t('Some records are not sent yet. Connect to the internet, then open the link again.'))}
   if(sess)leave('in');AU.m='invite';drawAuth();openLink(h[2]).catch(e=>{aGo('in');aFail(why(e))})}
 function begin(){
   readLink();addEventListener('hashchange',readLink);
   if(net())pull();
+  if(PUSH&&Notification.permission==='granted'&&net()&&own())pushStart().catch(()=>{});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});addEventListener('online',()=>pull());
   if('serviceWorker'in navigator)navigator.serviceWorker.register(APP?'/sw.js?a=1':'/sw.js').catch(()=>{})}
 

@@ -14,6 +14,9 @@ const say=()=>{R.lang=lang;plans()};say();
 $('lang').onclick=()=>{lang=lang==='am'?'en':'am';try{localStorage.setItem('fawz-lang',JSON.stringify(lang))}catch(e){}say();step()};
 const press=(box,f)=>{$(box).onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$(box).children].forEach(x=>x.setAttribute('aria-pressed',x===b));f(b.dataset.k)}};
 const three=k=>document.querySelectorAll('#three img').forEach(i=>i.classList.toggle('on',i.src.includes('/'+k+'-')));three('all');press('pick',three);press('count',k=>{n=+k;plans()});
+// Android gets the app, an iPhone gets the way to add the icon, a computer sees both
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1,droid=/Android/.test(navigator.userAgent),G=$('get');G.className=ios?'i':droid?'a':'';
+document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{G.showModal();if(droid)location.href='/fawz.apk'});G.onclick=e=>{if(e.target===G)G.close()};
 fetch('/api/prices',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(r=>r.json()).then(p=>{P=p;if(p.price&&Object.values(p.price).some(x=>Object.values(x).some(v=>Number(v)>0))){$('plans').hidden=false;plans()}}).catch(()=>{});
 // ---------- the store sends cartons to three shops while the page moves
 const inner=s=>s.replace(/^<svg[^>]*>|<\/svg>$/g,''),names=['Bole','Merkato','Piassa'];

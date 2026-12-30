@@ -4,4 +4,5 @@
   <string name="not_saved">The report was not saved</string>
   <string name="offline">No internet. Connect once to open FAWZ for the first time.</string>
   <string name="again">Try again</string>
+  <string name="sales">Sales by the staff</string>
 </resources>

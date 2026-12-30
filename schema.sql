@@ -44,3 +44,7 @@ create table if not exists buys(
 create unique index if not exists buys_one on buys(shop_id) where state='wait';
 create unique index if not exists buys_ref on buys(lower(ref)) where state<>'no';
 create table if not exists codes(k text primary key, h text not null, tries int not null default 0, until timestamptz not null);
+
+-- phones and browsers of owners that want a notification when the staff sell
+create table if not exists pushes(url text primary key, user_id text not null references users(id) on delete cascade, keys jsonb not null, lang text not null default 'en', at timestamptz not null default now());
+create index if not exists pushes_user on pushes(user_id);

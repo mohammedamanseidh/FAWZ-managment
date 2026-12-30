@@ -40,7 +40,7 @@ import java.io.OutputStream;
 /** The FAWZ page in an app of its own, with what a page alone cannot do: camera, saving the report, sharing and Back. */
 public class MainActivity extends Activity {
   static final String HOST = "fawz-production.up.railway.app", HOME = "https://" + HOST + "/";
-  static final int PICK = 1, STORAGE = 2;
+  static final int PICK = 1, STORAGE = 2, ALERTS = 3;
   FrameLayout root;
   WebView web;
   View offline;
@@ -106,6 +106,8 @@ public class MainActivity extends Activity {
     root.addView(web, 0, new FrameLayout.LayoutParams(-1, -1));
   }
 
+  void told() { web.evaluateJavascript("window.fawzAlerts&&fawzAlerts()", null); }
+
   static boolean ours(Uri u) { return u != null && "https".equals(u.getScheme()) && HOST.equals(u.getHost()) && ("".equals(u.getPath()) || "/".equals(u.getPath())); }
 
   void open(Intent i) {
@@ -164,6 +166,17 @@ public class MainActivity extends Activity {
       byte[] b = Base64.decode(data, Base64.DEFAULT);
       runOnUiThread(() -> store(name.replaceAll("[^A-Za-z0-9._-]", ""), b));
     }
+    // notifications when the staff sell. The page says up to which record the owner has seen, and "" when signed out.
+    @JavascriptInterface public void mark(String rev, String lang) { Alerts.mark(MainActivity.this, rev, lang); }
+    @JavascriptInterface public boolean alertsOn() { return Alerts.on(MainActivity.this); }
+    @JavascriptInterface public boolean alertsNo() { return Alerts.refused(MainActivity.this); }
+    @JavascriptInterface public void alerts() {
+      runOnUiThread(() -> {
+        Alerts.want(MainActivity.this);
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, ALERTS);
+        else told();
+      });
+    }
     @JavascriptInterface public void share(String text) {
       runOnUiThread(() -> outside(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)));
     }
@@ -193,6 +206,7 @@ public class MainActivity extends Activity {
   }
   @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
     super.onRequestPermissionsResult(code, p, r);
+    if (code == ALERTS) { told(); return; }
     if (code != STORAGE || waitData == null) return;
     byte[] b = waitData; waitData = null;
     if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) store(waitName, b); else say(R.string.not_saved);
