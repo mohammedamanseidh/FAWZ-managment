@@ -1,6 +1,7 @@
 // Puts the app and the portal together as single pages in dist/.
 // `node build.js sample` makes the sample-only page instead, which needs no server.
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 const R = f => fs.readFileSync(new URL('./' + f, import.meta.url), 'utf8'), sample = process.argv[2] === 'sample';
 const am = Object.fromEntries(R('web/am.txt').split('\n').filter(l => l.includes('|')).map(l => { const i = l.indexOf('|'); return [l.slice(0, i), l.slice(i + 1)] }));
 const online = R('web/online.js'), app = R('web/app.js').replace('/*ONLINE*/', () => sample ? '' : online);
@@ -23,7 +24,8 @@ ${js}}
 </script></body></html>`;
 fs.mkdirSync(new URL('./dist/', import.meta.url), { recursive: true });
 const out = (f, s) => fs.writeFileSync(new URL('./dist/' + f, import.meta.url), s);
-const js = flag + 'const AM=' + JSON.stringify(am, null, 0) + ';\n' + R('web/data.js') + R('web/art.js') + app;
+const VER = crypto.createHash('sha256').update(R('web/style.css') + R('web/data.js') + R('web/art.js') + app + JSON.stringify(am)).digest('hex').slice(0, 12);
+const js = (sample ? '' : `const VER='${VER}';\n`) + flag + 'const AM=' + JSON.stringify(am, null, 0) + ';\n' + R('web/data.js') + R('web/art.js') + app;
 out(sample ? 'sample.html' : 'index.html', page('FAWZ shop manager', about, R('web/style.css'), '<div id="shell"><div class="viewas" id="viewas"></div><div id="app"></div></div>', js));
 if (!sample) {
   const L = R('web/art.js'), i = L.indexOf('const LOGO='), art = L.slice(i, L.indexOf('];', i) + 2) + '\n' + L.split('\n').filter(l => /^const (ICON|I|MARK)=/.test(l)).join('\n') + '\n';

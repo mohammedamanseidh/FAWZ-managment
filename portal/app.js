@@ -89,7 +89,7 @@ async function enter(){const p=$('g1').value,bad=s=>{$('gerr').textContent=s};if
   try{await call(code?'setup':'signin',{code,pass:p});code='';await load();draw()}catch(e){if(e.code==='link'){code='';gate(why(e))}else bad(why(e))}finally{busy=false}}
 
 // ---------- frame
-const T={overview:['Overview','home'],payments:['Payments','cash'],shops:['Shops','shop'],users:['Users','user'],promos:['Promo codes','tag'],prices:['Prices','gear'],messages:['Messages','chat'],sms:['SMS','send']},view=()=>T[location.hash.slice(1)]?location.hash.slice(1):'overview';
+const T={overview:['Overview','home'],payments:['Payments','cash'],shops:['Shops','shop'],users:['Users','user'],promos:['Promo codes','tag'],prices:['Subscription','gear'],messages:['Messages','chat'],sms:['SMS','send']},view=()=>T[location.hash.slice(1)]?location.hash.slice(1):'overview';
 let cur='';
 function draw(){if(!D)return;const v=view(),w=D.asks.length,main=$('main'),y=cur===v&&main?main.scrollTop:0,sy=$('side')?$('side').firstElementChild.scrollTop:0,had=!!$('side'),hm=$('modal')&&$('modal').dataset.k===U.m;cur=v;
   $('app').innerHTML=`<nav aria-label="Main">${MARK}<p class="pn">Portal</p>${Object.entries(T).map(([k,[l,i]])=>`<a href="#${k}" ${k===v?'aria-current="page"':''}>${I(i,23)}<span>${l}</span>${k==='overview'&&w?`<em>${w}</em>`:k==='payments'&&waiting().length?`<em>${waiting().length}</em>`:''}</a>`).join('')}</nav><main id="main"><header><h1>${T[v][0]}</h1><span class="smp">${btn('Sign out','out','','alt sm','out')}</span></header>${V[v]()}</main>${U.shop&&shop(U.shop)?detail(shop(U.shop)):''}${U.m?modal():''}`;

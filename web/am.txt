@@ -575,3 +575,6 @@ You have more shops than this. Close a shop or choose more shops.|ከዚህ የ�
 6 months|6 ወር
 1 year|1 ዓመት
 We sent a 6-digit code by SMS to {p}.|ባለ 6 አሃዝ ኮድ በኤስኤምኤስ ወደ {p} ልከናል።
+Subscription, free month|የደንበኝነት ክፍያ፣ ነፃ ወር
+This is the sample shop. You buy in your own account.|ይህ የናሙና ሱቅ ነው። የሚገዙት በራስዎ መለያ ነው።
+Go to my own shop|ወደ ራሴ ሱቅ ሂድ

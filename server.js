@@ -151,7 +151,7 @@ async function sync(u, b) {
     const people = await q('select id,role,name,phone,code,place,pw is not null ok,gone from users where shop_id=$1 order by made', [shop.id], c), o = people.find(p => p.role === 'o');
     const msgs = await q('select id,text,(extract(epoch from at)*1000)::float8 t from msgs where (shop_id is null or shop_id=$1) and at>=$2 order by id desc limit 5', [shop.id, shop.joined], c);
     return {
-      rev: shop.rev, since, now: Date.now(), bad, goods, gone: [...ev, ...chat].filter(x => x.void).map(x => x.i),
+      v: VER, rev: shop.rev, since, now: Date.now(), bad, goods, gone: [...ev, ...chat].filter(x => x.void).map(x => x.i),
       // staff phones never receive what the goods cost
       ev: ev.filter(x => !x.void).map(x => ({ i: x.i, k: x.k, ...(x.g ? { g: x.g } : {}), by: x.by, t: x.t, ...x.d, ...(!boss && x.k === 'in' ? { cost: 0 } : {}), ...(!boss && x.k === 'sale' && (x.d.sh || '1') !== u.place ? { total: 0, pay: '', bank: '', cust: '' } : {}) })), // nor what another shop earned
       chat: chat.filter(x => !x.void).reverse().map(x => ({ i: x.i, by: x.by, t: x.t, ...x.d })),
@@ -370,7 +370,7 @@ const ADMIN = {
 };
 
 // ---------- files
-const FILES = {};
+const FILES = {}, VER = fs.readFileSync(new URL('./dist/index.html', import.meta.url), 'utf8').match(/const VER='(\w+)'/)[1]; // phones with an older page load this one
 const put = (path, file, type, also = '') => { // also = a page this one may turn into
   const body = fs.readFileSync(new URL('./dist/' + file, import.meta.url)), h = { 'Content-Type': type, 'Cache-Control': type.startsWith('image') ? 'public, max-age=86400' : 'no-cache', ETag: `"${sha(body).slice(0, 20)}"` };
   if (type.startsWith('text/html')) { // only the page's own script may run
