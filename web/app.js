@@ -34,7 +34,6 @@ const btn=(l,a,v='',c='',i='')=>`<button type="button" class="btn ${c}" data-a="
 const seg=(a,list,on)=>`<div class="seg">${list.map(([k,l])=>`<button type="button" data-a="${a}" data-v="${k}" aria-pressed="${k===on}">${l}</button>`).join('')}</div>`;
 const empty=(i,h,p,b='')=>`<div class="card empty"><span class="ci">${I(i,30)}</span><h2>${h}</h2><p class="sub">${p}</p>${b}</div>`;
 const delta=(a,b)=>{if(!(b>0))return'';const v=Math.round((a-b)/b*100);return`<span class="pill ${v<0?'down':''}">${v>0?'+':v<0?'−':''}${Math.abs(v)}%</span>`};
-const huge=v=>{const s=N(v);return`<span class="huge" style="--f:${s.length<7?66:s.length<8?58:s.length<10?48:40}px">${s}<small>${t('birr')}</small></span>`};
 const money=(v,c='')=>`<div class="big ${v<0?'bad':''} ${c}">${N(v)} <small>${t('birr')}</small></div>`;
 
 // ---------- the owner's bank accounts, each with its colour
@@ -79,7 +78,7 @@ home(){
   const ow=Object.values(K.owes).filter(v=>v>.5),D=U.day!=null&&wk.find(x=>x.i===U.day),X=D||W,fast=[...W.items].sort((a,b)=>b.q-a.q).slice(0,3),fm=fast[0]?fast[0].q:1;
   const store=K.list.filter(p=>p.store>0).sort((a,b)=>b.store*b.avg-a.store*a.avg),val=sum(K.list,p=>p.store*p.avg);
   return`<section class="card sold"><button type="button" class="tap" data-a="today" aria-expanded="${!!U.open}"><span class="row"><span class="st">${t('Sold today')}</span><span class="sub end">${dt(now,{weekday:'long',day:'numeric',month:'short'})}</span></span>
-<span class="row wrap">${huge(T.rev)}${avg?`<span class="pill end">${pc7>0?'+':pc7<0?'−':''}${Math.abs(pc7)}%</span>`:''}</span>
+<span class="row" style="margin-top:6px">${money(T.rev)}${avg?`<span class="pill end">${pc7>0?'+':pc7<0?'−':''}${Math.abs(pc7)}%</span>`:''}</span>
 ${!avg&&!T.rev?'':`<span class="sub" style="display:block;margin-top:6px">${avg?t(pc7<0?'{n}% below a usual day this week':'{n}% above a usual day this week',{n:Math.abs(pc7)}):t('The first day with sales this week')}</span>`}
 ${accTiles(paidBy(T.sales))}
 <span class="row more"><span>${T.items.length?t(T.items.length===1?'{n} item, {p}':'{n} items, {p}',{n:T.items.length,p:pc(T.q)}):t('No sales yet today.')}</span>${T.items.length?`<span class="end row">${t(U.open?'Hide the goods':'See the goods')}<i class="${U.open?'up':''}">${I('next',18)}</i></span>`:''}</span></button></section>
@@ -157,7 +156,7 @@ const bubble=m=>{const mine=m.by===me(),nm=mine?'':`<small>${E(who(m.by))}</smal
   return`<div class="bub ${mine?'me':''}">${nm}${E(m.text)}<time>${day0()>m.t?dt(m.t)+', ':''}${tm(m.t)}</time></div>`};
 // ---------- every staff member has a chat of their own with the owner
 // ---------- the owner hears of every sale the staff make
-const others=()=>S.ev.filter(e=>e.k==='sale'&&e.by!=='o'&&S.goods[e.g]).sort((a,b)=>b.t-a.t),fresher=()=>own()?others().filter(e=>e.t>(S.read.bell||0)):[];
+const others=()=>S.ev.filter(e=>e.k==='sale'&&e.by!=='o'&&S.goods[e.g]).sort((a,b)=>b.t-a.t),fresher=()=>own()?others().filter(e=>e.t>(S.read.bell||day0())):[];
 const saleLine=e=>({b:t('{w} sold {q} of {n}',{w:who(e.by),q:t(e.q===1?'1 piece':'{n} pieces',{n:N(e.q)}),n:S.goods[e.g].n}),s:B(e.total)+(places().length>1?', '+pname(e.sh).replace(/&#(\d+);/g,(m,c)=>String.fromCharCode(c)):'')});
 let pt=0;function ping(l){const o=$('ping');if(o)o.remove();if(!l.length)return;const x=l.length===1?saleLine(l[0]):{b:t('{n} new sales',{n:l.length}),s:B(sum(l,e=>e.total))};const e=document.createElement('button');e.type='button';e.id='ping';e.dataset.a='bell';e.setAttribute('aria-live','polite');e.innerHTML=`<span class="ci">${I('bell')}</span><span class="grow"><b>${E(x.b)}</b><span>${E(x.s)}</span></span>`;$('shell').append(e);try{navigator.vibrate&&navigator.vibrate(90)}catch(z){}clearTimeout(pt);pt=setTimeout(()=>e.remove(),6500)}
 const mates=()=>S.staff.filter(x=>x.ok);
