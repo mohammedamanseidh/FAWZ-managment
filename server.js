@@ -448,5 +448,9 @@ const server = http.createServer(async (req, res) => {
 });
 for (let n = 1; ; n++) try { await db.query(fs.readFileSync(new URL('./schema.sql', import.meta.url), 'utf8')); break } catch (e) { console.error('waiting for the database:', e.message); if (n > 20) process.exit(1); await new Promise(r => setTimeout(r, 3000)) }
 setInterval(() => db.query('delete from sessions where until<now(); delete from admin_sessions where until<now(); delete from resets where until<now(); delete from codes where until<now()').catch(() => {}), 36e5).unref();
+// MIKE, the owner's assistant, reads these four totals from the server log every hour. Only counts: never a name, a phone, a sale or a rent
+const totals = async () => { try { const [t] = await q(`select (select count(*)::int from shops where not off) customers,(select count(*)::int from shops where joined>now()-interval '7 days') new7d,
+  (select count(*)::int from buys where state='wait') waiting,(select count(*)::int from shops where not off and until between now() and now()+interval '7 days') ending7d`); console.log('mike.totals ' + JSON.stringify(t)) } catch (e) { console.error('mike.totals', e.message) } };
+totals(); setInterval(totals, 36e5).unref();
 server.listen(PORT, () => console.log('FAWZ is running on', PORT));
 process.on('SIGTERM', () => server.close(() => db.end().then(() => process.exit(0))));
